@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#165dff" />
+  <title>联系我们 · 预约方案演示与商务咨询 | 福建中福云</title>
+  <meta name="description" content="联系福建中福云信息科技有限公司：13960908352（陈先生），福建省福州市鼓楼区工业路568号武夷星大院11号楼2层。" />
+  <link rel="icon" href="/images/logo.png" type="image/png" />
+  <style>
+    .map-box{position:relative;height:260px;overflow:hidden;border-radius:16px;background:#f4f9ff;border:1px solid var(--line)}
+    .map-box canvas{position:absolute;inset:0;width:100%;height:100%}
+    .map-box .hq-tag{position:absolute;left:16px;top:14px;z-index:2;padding:4px 11px;border-radius:999px;background:#fff;border:1px solid var(--line-strong);font:600 11.5px var(--f-mono);color:var(--brand)}
+  </style>
+</head>
+<body data-page="contact" id="top">
+  <!-- @include header.html -->
+  <main>
+    <section class="page-hero">
+      <div class="container ph-grid">
+        <div>
+          <div class="breadcrumb"><a href="/index.html">网站首页</a><span>/</span><span>联系我们</span></div>
+          <h1>与中福云专家团队直连</h1>
+          <p class="lead">预约产品实景演示、获取行业方案或商务合作，2 小时内专属顾问响应。</p>
+        </div>
+        <div class="ph-img"><img src="/images/biz-hq-day.jpg" alt="福建中福云福州总部" /></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="contact-grid">
+          <div style="display:flex;flex-direction:column;gap:14px" data-reveal>
+            <div class="eyebrow" style="width:fit-content;margin-bottom:2px">直连方式</div>
+            <h2 class="h2" style="margin-bottom:6px">福建中福云信息科技有限公司</h2>
+
+            <div class="card ci-card">
+              <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+              <div><span>商务与方案咨询（陈先生）</span><b class="mono" style="font-size:19px;color:var(--brand)">139-6090-8352</b></div>
+            </div>
+
+            <div class="card ci-card">
+              <div class="ic sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+              <div><span>总部地址</span><b>福建省福州市鼓楼区工业路 568 号武夷星大院 11 号楼 2 层</b></div>
+            </div>
+
+            <div class="card ci-card">
+              <div class="ic green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></div>
+              <div><span>业务覆盖</span><b>立足福建 · 服务全国 30 个省市</b></div>
+            </div>
+
+            <div class="map-box" style="margin-top:6px">
+              <span class="hq-tag">全国服务网络 · 福州总部</span>
+              <canvas id="netMap"></canvas>
+            </div>
+          </div>
+
+          <div class="card form" id="formCard" data-reveal>
+            <div class="eyebrow" style="margin-bottom:8px">在线预约</div>
+            <h3>预约产品演示 / 获取定制方案</h3>
+            <p style="color:var(--muted);font-size:13.5px">提交需求后，行业解决方案经理将在 2 小时内联系您。</p>
+
+            <form id="contactForm" novalidate>
+              <div class="row">
+                <div class="field"><label for="fName">您的姓名 *</label><input id="fName" name="name" type="text" placeholder="请输入姓名" required /></div>
+                <div class="field"><label for="fPhone">联系电话 *</label><input id="fPhone" name="phone" type="tel" placeholder="请输入手机号" required /></div>
+              </div>
+              <div class="row">
+                <div class="field"><label for="fCompany">单位 / 公司名称 *</label><input id="fCompany" name="company" type="text" placeholder="请输入单位全称" required /></div>
+                <div class="field"><label for="fRole">部门 / 职务</label><input id="fRole" name="role" type="text" placeholder="如 安全环保部 / 信息中心" /></div>
+              </div>
+              <div class="row">
+                <div class="field full">
+                  <label for="fType">咨询类型</label>
+                  <select id="fType" name="type">
+                    <option value="方案咨询与系统演示">方案咨询与系统演示</option>
+                    <option value="项目招投标/预算评估">项目招投标 / 预算评估</option>
+                    <option value="软硬件采购与系统集成">软硬件采购与系统集成</option>
+                    <option value="生态渠道合作">生态渠道合作</option>
+                    <option value="人才应聘咨询">人才应聘咨询</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="margin-top:16px">
+                <label style="font-size:13px;font-weight:600;color:var(--text-2);display:block">关注方向（可多选）</label>
+                <div class="interest">
+                  <label><input type="checkbox" name="interest" value="智慧造船厂安全管控" checked /><span>智慧造船厂安全管控</span></label>
+                  <label><input type="checkbox" name="interest" value="AIoT实时数字孪生" /><span>AIoT 数字孪生</span></label>
+                  <label><input type="checkbox" name="interest" value="无人机低空经济" /><span>无人机低空经济</span></label>
+                  <label><input type="checkbox" name="interest" value="光储充检智慧能源" /><span>光储充检能源</span></label>
+                  <label><input type="checkbox" name="interest" value="智慧工地/化工/牧场" /><span>工地 / 化工 / 牧场</span></label>
+                  <label><input type="checkbox" name="interest" value="数智化与系统集成" /><span>数智集成</span></label>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="field full"><label for="fNote">需求简述</label><textarea id="fNote" name="note" placeholder="简述您的应用场景或期望沟通时间"></textarea></div>
+              </div>
+              <div id="formErr" style="color:var(--red);font-size:13px;margin-top:8px;min-height:18px"></div>
+              <button class="btn btn-primary" type="submit" style="width:100%;margin-top:8px">提交预约申请</button>
+            </form>
+
+            <div class="form-ok">
+              <div class="ic green" style="margin:0 auto 14px;width:54px;height:54px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 13 4 4L19 7"/></svg></div>
+              <h3>预约申请已提交</h3>
+              <p id="okSummary" style="color:var(--text-2);margin:10px auto 20px;max-width:420px"></p>
+              <button class="btn btn-outline btn-sm" type="button" id="resetBtn">提交新的咨询</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:44px" data-reveal>
+          <div class="card p-card"><b class="mono" style="font-size:24px;color:var(--brand)">2 小时</b><h3 style="margin-top:6px">专属顾问响应</h3><p>对应行业解决方案经理直接对接。</p></div>
+          <div class="card p-card"><b class="mono" style="font-size:24px;color:var(--brand)">48 小时</b><h3 style="margin-top:6px">定制方案与演示</h3><p>输出针对性架构、预算与系统体验。</p></div>
+          <div class="card p-card"><b class="mono" style="font-size:24px;color:var(--brand)">交钥匙</b><h3 style="margin-top:6px">全周期一体化交付</h3><p>设计、软硬交付、施工与 7×24 运维。</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <!-- @include footer.html -->
+  <script type="module" src="/src/js/pages/contact.js"></script>
+</body>
+</html>
