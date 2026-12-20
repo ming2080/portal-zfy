@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="zh-CN" class="no-js">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#165dff" />
   <title>新闻动态 · 企业要闻、产品发布与技术专栏 | 福建中福云</title>
   <meta name="description" content="福建中福云最新企业要闻、融资里程碑、资质认证与数字孪生/双频定位工程技术专栏。" />
-  <link rel="icon" href="/images/logo.png" type="image/png" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
   <style>
     .nd-head{padding:34px 36px 20px;border-bottom:1px solid var(--line)}
     .nd-head h3{font-size:24px;line-height:1.35;color:var(--navy);margin:12px 0 8px}
@@ -16,7 +17,7 @@
     .nd-body blockquote{margin:4px 0;padding:14px 18px;border-left:3px solid var(--brand);background:var(--bg-soft);border-radius:0 10px 10px 0;color:var(--navy);font-weight:500}
   </style>
 </head>
-<body data-page="news" id="top">
+<body data-page="news" data-theme="news" id="top">
   <!-- @include header.html -->
 
   <main>
@@ -27,7 +28,31 @@
           <h1>企业动态与技术洞察</h1>
           <p class="lead">聚焦中福云发展里程碑、核心产品发布与工业数智化工程实践。</p>
         </div>
-        <div class="ph-img"><img src="/images/biz-water-city.jpg" alt="中福云新闻动态" /></div>
+        <div class="banner-stage is-themed">
+          <svg class="stage-orbits" viewBox="0 0 600 400" fill="none" aria-hidden="true">
+            <ellipse cx="304" cy="242" rx="248" ry="86" stroke="currentColor" stroke-opacity="0.16" stroke-width="1.3" stroke-dasharray="6 6"/>
+            <ellipse cx="304" cy="242" rx="192" ry="64" stroke="currentColor" stroke-opacity="0.24" stroke-width="1.1"/>
+            <circle cx="88" cy="248" r="4" fill="currentColor" opacity="0.55"/>
+            <circle cx="524" cy="224" r="4.5" fill="currentColor" opacity="0.7"/>
+          </svg>
+          <div class="bs-main">
+            <img src="/images/banner-news.jpg" alt="中福云企业里程碑与前沿技术洞察 3D 主视觉" />
+          </div>
+          <div class="fcard fc-tl">
+            <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div>
+            <div>
+              <b>2026 天使轮融资 <em>里程碑</em></b>
+              <span>加速数字孪生底座与 AI 安全迭代</span>
+            </div>
+          </div>
+          <div class="fcard fc-br">
+            <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+            <div>
+              <b>一线工程技术复盘</b>
+              <span>船厂双频定位实战 · 行业趋势洞察</span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 

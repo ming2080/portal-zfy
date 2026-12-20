@@ -6,12 +6,17 @@ const form = document.getElementById('contactForm')
 const card = document.getElementById('formCard')
 const err = document.getElementById('formErr')
 const okSum = document.getElementById('okSummary')
+const submitBtn = form?.querySelector('button[type="submit"]')
 
-form?.addEventListener('submit', (e) => {
+form?.addEventListener('submit', async (e) => {
   e.preventDefault()
   const name = form.name.value.trim()
   const phone = form.phone.value.trim()
   const company = form.company.value.trim()
+  const role = form.role.value.trim()
+  const type = form.type.value
+  const note = form.note.value.trim()
+
   if (!name || !phone || !company) {
     err.textContent = '请填写您的姓名、联系电话与单位名称。'
     return
@@ -20,10 +25,45 @@ form?.addEventListener('submit', (e) => {
     err.textContent = '请输入有效的联系电话。'
     return
   }
+
   err.textContent = ''
   const picks = [...form.querySelectorAll('input[name="interest"]:checked')].map((i) => i.value)
-  okSum.textContent = `${name} 您好，已收到来自「${company}」的咨询申请${picks.length ? `（方向：${picks.join('、')}）` : ''}。福建中福云方案顾问将在 2 小时内致电 ${phone} 与您沟通。`
-  card.classList.add('is-done')
+  const rawLabel = submitBtn?.textContent || '提交预约申请'
+  if (submitBtn) {
+    submitBtn.disabled = true
+    submitBtn.textContent = '正在提交...'
+  }
+
+  try {
+    const res = await fetch('/api/appointments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name,
+        phone,
+        company,
+        role,
+        type,
+        interests: picks,
+        note,
+        source: location.pathname
+      })
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok || !data.ok) {
+      err.textContent = data.error || '提交失败，请稍后重试或直接致电 139-6090-8352。'
+      return
+    }
+    okSum.textContent = `${name} 您好，已收到来自「${company}」的咨询申请（编号：${data.id}${picks.length ? `，方向：${picks.join('、')}` : ''}）。福建中福云方案顾问将在 2 小时内致电 ${phone} 与您沟通。`
+    card.classList.add('is-done')
+  } catch {
+    err.textContent = '网络连接异常，请稍后重试或直接致电 139-6090-8352。'
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false
+      submitBtn.textContent = rawLabel
+    }
+  }
 })
 
 document.getElementById('resetBtn')?.addEventListener('click', () => {

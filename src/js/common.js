@@ -1,5 +1,3 @@
-import '../styles/main.css'
-
 const $ = (s, r = document) => r.querySelector(s)
 const $$ = (s, r = document) => [...r.querySelectorAll(s)]
 
@@ -27,22 +25,33 @@ function initHeader() {
 
 function initReveals() {
   const els = $$('[data-reveal]')
-  if (!('IntersectionObserver' in window)) {
-    els.forEach((e) => e.classList.add('is-in'))
-    return
-  }
+  if (!('IntersectionObserver' in window) || !els.length) return
+
+  // 仅对初始视口下方的元素做滚动显现，首屏元素绝不先隐后显，彻底杜绝切换闪烁
+  const belowFold = []
+  const thresholdY = window.innerHeight * 0.96
+  els.forEach((el) => {
+    if (el.getBoundingClientRect().top > thresholdY) {
+      el.classList.add('reveal-wait')
+      belowFold.push(el)
+    }
+  })
+
+  if (!belowFold.length) return
+
   const io = new IntersectionObserver(
     (entries) => {
       entries.forEach((e) => {
         if (e.isIntersecting) {
+          e.target.classList.remove('reveal-wait')
           e.target.classList.add('is-in')
           io.unobserve(e.target)
         }
       })
     },
-    { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+    { threshold: 0.05, rootMargin: '0px 0px -24px 0px' }
   )
-  els.forEach((e) => io.observe(e))
+  belowFold.forEach((e) => io.observe(e))
 }
 
 function initCounters() {

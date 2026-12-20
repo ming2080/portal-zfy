@@ -1,0 +1,318 @@
+import crypto from 'node:crypto'
+import { getStore } from '@netlify/blobs'
+
+const COOKIE_NAME = 'zfy_admin_session'
+const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7
+const STORE_NAME = 'zfy-appointments'
+const RECORDS_KEY = 'records'
+
+const VALID_STATUSES = new Set(['pending', 'contacted', 'completed', 'archived'])
+const STATUS_LABELS = {
+  pending: '待跟进',
+  contacted: '已联系',
+  completed: '已完成',
+  archived: '已归档'
+}
+
+function getAuthConfig() {
+  const adminPassword = Netlify.env.get('ADMIN_PASSWORD') || 'zfy2026'
+  const sessionSecret =
+    Netlify.env.get('ADMIN_SECRET') ||
+    crypto.createHash('sha256').update(`zfy-portal-session:${adminPassword}`).digest('hex')
+  return { adminPassword, sessionSecret }
+}
+
+function signToken(exp, secret) {
+  const payload = `admin.${exp}`
+  const sig = crypto.createHmac('sha256', secret).update(payload).digest('base64url')
+  return `${payload}.${sig}`
+}
+
+function verifyToken(token, secret) {
+  if (!token || typeof token !== 'string') return false
+  const parts = token.split('.')
+  if (parts.length !== 3 || parts[0] !== 'admin') return false
+  const exp = Number(parts[1])
+  if (!Number.isFinite(exp) || Date.now() > exp) return false
+  const expected = signToken(exp, secret)
+  const a = Buffer.from(token)
+  const b = Buffer.from(expected)
+  if (a.length !== b.length) return false
+  return crypto.timingSafeEqual(a, b)
+}
+
+function isAuthed(req, context, secret) {
+  const cookieVal = context.cookies.get(COOKIE_NAME)
+  if (cookieVal && verifyToken(cookieVal, secret)) return true
+  const auth = req.headers.get('authorization') || ''
+  if (auth.startsWith('Bearer ')) {
+    const token = auth.slice(7).trim()
+    if (verifyToken(token, secret)) return true
+  }
+  return false
+}
+
+function jsonResp(status, data, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      ...extraHeaders
+    }
+  })
+}
+
+function cleanStr(val, maxLen = 200) {
+  if (typeof val !== 'string') return ''
+  return val.trim().slice(0, maxLen)
+}
+
+function csvCell(val) {
+  const s = String(val ?? '').replace(/\r?\n/g, ' ')
+  return `"${s.replace(/"/g, '""')}"`
+}
+
+function formatDateTime(iso) {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return iso || ''
+  const cn = new Date(d.getTime() + 8 * 60 * 60 * 1000)
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${cn.getUTCFullYear()}-${pad(cn.getUTCMonth() + 1)}-${pad(cn.getUTCDate())} ${pad(cn.getUTCHours())}:${pad(cn.getUTCMinutes())}:${pad(cn.getUTCSeconds())}`
+}
+
+function makeId(records) {
+  const cn = new Date(Date.now() + 8 * 60 * 60 * 1000)
+  const y = cn.getUTCFullYear()
+  const m = String(cn.getUTCMonth() + 1).padStart(2, '0')
+  const d = String(cn.getUTCDate()).padStart(2, '0')
+  const prefix = `ZFY-${y}${m}${d}-`
+  const todayCount = records.filter((r) => typeof r.id === 'string' && r.id.startsWith(prefix)).length
+  const rand = crypto.randomBytes(2).toString('hex').toUpperCase()
+  return `${prefix}${String(todayCount + 1).padStart(3, '0')}-${rand}`
+}
+
+function computeStats(records) {
+  const localToday = formatDateTime(new Date().toISOString()).slice(0, 10)
+  const stats = {
+    total: records.length,
+    today: 0,
+    pending: 0,
+    contacted: 0,
+    completed: 0,
+    archived: 0
+  }
+  for (const r of records) {
+    if (stats[r.status] !== undefined) stats[r.status] += 1
+    if (formatDateTime(r.createdAt).slice(0, 10) === localToday) {
+      stats.today += 1
+    }
+  }
+  return stats
+}
+
+async function readRecords() {
+  const store = getStore(STORE_NAME)
+  const data = await store.get(RECORDS_KEY, { type: 'json' })
+  return Array.isArray(data) ? data : []
+}
+
+async function writeRecords(records) {
+  const store = getStore(STORE_NAME)
+  await store.setJSON(RECORDS_KEY, records)
+}
+
+export default async (req, context) => {
+  const url = new URL(req.url)
+  const pathname = url.pathname
+  const method = req.method.toUpperCase()
+  const { adminPassword, sessionSecret } = getAuthConfig()
+
+  try {
+    // 1. 公开接口：提交预约申请
+    if (pathname === '/api/appointments' && method === 'POST') {
+      const body = await req.json().catch(() => null)
+      if (!body || typeof body !== 'object') {
+        return jsonResp(400, { ok: false, error: '请求格式错误（需为 JSON）。' })
+      }
+      const name = cleanStr(body.name, 60)
+      const phone = cleanStr(body.phone, 30)
+      const company = cleanStr(body.company, 120)
+      const role = cleanStr(body.role, 80)
+      const type = cleanStr(body.type, 80) || '方案咨询与系统演示'
+      const note = cleanStr(body.note, 2000)
+      const interests = Array.isArray(body.interests)
+        ? body.interests.map((x) => cleanStr(String(x), 60)).filter(Boolean).slice(0, 12)
+        : []
+
+      if (!name || !phone || !company) {
+        return jsonResp(400, { ok: false, error: '请填写您的姓名、联系电话与单位名称。' })
+      }
+      if (!/^[\d+\-\s()]{7,20}$/.test(phone)) {
+        return jsonResp(400, { ok: false, error: '请输入有效的联系电话。' })
+      }
+
+      const records = await readRecords()
+      const nowIso = new Date().toISOString()
+      const item = {
+        id: makeId(records),
+        name,
+        phone,
+        company,
+        role,
+        type,
+        interests,
+        note,
+        status: 'pending',
+        remark: '',
+        source: cleanStr(body.source, 120) || '/contact.html',
+        ip: context.ip || '',
+        createdAt: nowIso,
+        updatedAt: nowIso
+      }
+
+      records.unshift(item)
+      await writeRecords(records)
+      return jsonResp(201, { ok: true, id: item.id, createdAt: item.createdAt })
+    }
+
+    // 2. 后台登录
+    if (pathname === '/api/admin/login' && method === 'POST') {
+      const body = await req.json().catch(() => ({}))
+      const password = typeof body.password === 'string' ? body.password : ''
+      const a = Buffer.from(password)
+      const b = Buffer.from(adminPassword)
+      const ok = a.length === b.length && crypto.timingSafeEqual(a, b)
+      if (!ok) {
+        return jsonResp(401, { ok: false, error: '管理密码错误，请重试。' })
+      }
+      const exp = Date.now() + SESSION_TTL_MS
+      const token = signToken(exp, sessionSecret)
+      const maxAge = Math.floor(SESSION_TTL_MS / 1000)
+      context.cookies.set({
+        name: COOKIE_NAME,
+        value: token,
+        path: '/',
+        httpOnly: true,
+        sameSite: 'Lax',
+        secure: url.protocol === 'https:',
+        maxAge
+      })
+      return jsonResp(200, { ok: true, token })
+    }
+
+    // 3. 退出登录
+    if (pathname === '/api/admin/logout' && method === 'POST') {
+      context.cookies.delete({ name: COOKIE_NAME, path: '/' })
+      return jsonResp(200, { ok: true })
+    }
+
+    // 4. 登录态检查
+    if (pathname === '/api/admin/me' && method === 'GET') {
+      return jsonResp(200, { ok: true, authenticated: isAuthed(req, context, sessionSecret) })
+    }
+
+    // 以下所有 /api/admin/* 均需登录态
+    if (pathname.startsWith('/api/admin/')) {
+      if (!isAuthed(req, context, sessionSecret)) {
+        return jsonResp(401, { ok: false, error: '未登录或登录已过期，请重新登录。' })
+      }
+
+      // 5. 获取预约列表 + 统计
+      if (pathname === '/api/admin/appointments' && method === 'GET') {
+        const all = await readRecords()
+        const stats = computeStats(all)
+        const status = url.searchParams.get('status') || ''
+        const type = url.searchParams.get('type') || ''
+        const q = (url.searchParams.get('q') || '').trim().toLowerCase()
+
+        const items = all.filter((r) => {
+          if (status && status !== 'all' && r.status !== status) return false
+          if (type && type !== 'all' && r.type !== type) return false
+          if (q) {
+            const hay = [
+              r.id, r.name, r.phone, r.company, r.role, r.type,
+              ...(r.interests || []), r.note, r.remark
+            ].join(' ').toLowerCase()
+            if (!hay.includes(q)) return false
+          }
+          return true
+        })
+
+        return jsonResp(200, { ok: true, stats, items })
+      }
+
+      // 6. 导出 CSV
+      if (pathname === '/api/admin/appointments/export.csv' && method === 'GET') {
+        const all = await readRecords()
+        const status = url.searchParams.get('status') || ''
+        const filtered = status && status !== 'all' ? all.filter((r) => r.status === status) : all
+        const header = [
+          '预约编号', '提交时间', '跟进状态', '姓名', '联系电话',
+          '单位/公司', '部门/职务', '咨询类型', '关注方向', '需求简述', '内部跟进备注'
+        ]
+        const lines = [header.map(csvCell).join(',')]
+        for (const r of filtered) {
+          lines.push([
+            r.id, formatDateTime(r.createdAt), STATUS_LABELS[r.status] || r.status,
+            r.name, r.phone, r.company, r.role, r.type,
+            (r.interests || []).join(' / '), r.note, r.remark
+          ].map(csvCell).join(','))
+        }
+        const csv = '\uFEFF' + lines.join('\r\n')
+        const dateTag = formatDateTime(new Date().toISOString()).slice(0, 10)
+        return new Response(csv, {
+          status: 200,
+          headers: {
+            'Content-Type': 'text/csv; charset=utf-8',
+            'Content-Disposition': `attachment; filename="zfy-appointments-${dateTag}.csv"`,
+            'Cache-Control': 'no-store'
+          }
+        })
+      }
+
+      // 7. 单条记录更新 / 删除
+      const match = pathname.match(/^\/api\/admin\/appointments\/([^/]+)$/)
+      if (match) {
+        const id = decodeURIComponent(match[1])
+        const records = await readRecords()
+        const idx = records.findIndex((r) => r.id === id)
+        if (idx === -1) {
+          return jsonResp(404, { ok: false, error: '未找到该预约记录。' })
+        }
+
+        if (method === 'PATCH') {
+          const body = await req.json().catch(() => ({}))
+          const item = records[idx]
+          if (body.status !== undefined) {
+            if (!VALID_STATUSES.has(body.status)) {
+              return jsonResp(400, { ok: false, error: '无效的跟进状态。' })
+            }
+            item.status = body.status
+          }
+          if (body.remark !== undefined) {
+            item.remark = cleanStr(String(body.remark), 2000)
+          }
+          item.updatedAt = new Date().toISOString()
+          await writeRecords(records)
+          return jsonResp(200, { ok: true, item })
+        }
+
+        if (method === 'DELETE') {
+          records.splice(idx, 1)
+          await writeRecords(records)
+          return jsonResp(200, { ok: true, id })
+        }
+      }
+    }
+
+    return jsonResp(404, { ok: false, error: '接口不存在。' })
+  } catch (err) {
+    console.error('[netlify/appointments]', err)
+    return jsonResp(500, { ok: false, error: '服务器内部错误，请稍后重试。' })
+  }
+}
+
+export const config = {
+  path: ['/api/appointments', '/api/admin/*']
+}

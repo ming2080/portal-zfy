@@ -1,19 +1,20 @@
 <!doctype html>
-<html lang="zh-CN" class="no-js">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#165dff" />
   <title>联系我们 · 预约方案演示与商务咨询 | 福建中福云</title>
   <meta name="description" content="联系福建中福云信息科技有限公司：13960908352（陈先生），福建省福州市鼓楼区工业路568号武夷星大院11号楼2层。" />
-  <link rel="icon" href="/images/logo.png" type="image/png" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
   <style>
     .map-box{position:relative;height:260px;overflow:hidden;border-radius:16px;background:#f4f9ff;border:1px solid var(--line)}
     .map-box canvas{position:absolute;inset:0;width:100%;height:100%}
     .map-box .hq-tag{position:absolute;left:16px;top:14px;z-index:2;padding:4px 11px;border-radius:999px;background:#fff;border:1px solid var(--line-strong);font:600 11.5px var(--f-mono);color:var(--brand)}
   </style>
 </head>
-<body data-page="contact" id="top">
+<body data-page="contact" data-theme="contact" id="top">
   <!-- @include header.html -->
   <main>
     <section class="page-hero">
@@ -23,7 +24,31 @@
           <h1>与中福云专家团队直连</h1>
           <p class="lead">预约产品实景演示、获取行业方案或商务合作，2 小时内专属顾问响应。</p>
         </div>
-        <div class="ph-img"><img src="/images/biz-hq-day.jpg" alt="福建中福云福州总部" /></div>
+        <div class="banner-stage is-themed">
+          <svg class="stage-orbits" viewBox="0 0 600 400" fill="none" aria-hidden="true">
+            <ellipse cx="304" cy="242" rx="248" ry="86" stroke="currentColor" stroke-opacity="0.16" stroke-width="1.3" stroke-dasharray="6 6"/>
+            <ellipse cx="304" cy="242" rx="192" ry="64" stroke="currentColor" stroke-opacity="0.24" stroke-width="1.1"/>
+            <circle cx="88" cy="248" r="4" fill="currentColor" opacity="0.55"/>
+            <circle cx="524" cy="224" r="4.5" fill="currentColor" opacity="0.7"/>
+          </svg>
+          <div class="bs-main">
+            <img src="/images/banner-contact.jpg" alt="中福云全国专家直连服务网络 3D 主视觉" />
+          </div>
+          <div class="fcard fc-tl">
+            <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+            <div>
+              <b>2 小时专属顾问响应 <em>专家直连</em></b>
+              <span>对应行业解决方案经理一对一沟通</span>
+            </div>
+          </div>
+          <div class="fcard fc-br">
+            <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+            <div>
+              <b>48 小时定制方案与实景演示</b>
+              <span>免费现场勘测规划 · 全周期交钥匙</span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 

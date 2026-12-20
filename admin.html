@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#165dff" />
+  <title>预约申请管理后台 | 福建中福云信息科技有限公司</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
+  <link rel="stylesheet" href="/src/styles/admin.css" />
+</head>
+<body class="admin-body">
+  <!-- 登录界面 -->
+  <section class="admin-auth" id="authView" hidden>
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img class="brand-mark" src="/images/logo-mark.svg" alt="中福云" />
+        <div>
+          <h1>预约申请管理后台</h1>
+          <p>福建中福云信息科技有限公司 · 线索与演示预约查看</p>
+        </div>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="adminPwd">管理员密码</label>
+          <input id="adminPwd" name="password" type="password" placeholder="请输入后台管理密码" autocomplete="current-password" required />
+        </div>
+        <div class="auth-err" id="loginErr"></div>
+        <button class="btn btn-primary" type="submit" style="width:100%">登录后台</button>
+      </form>
+
+      <div class="auth-foot">
+        <a href="/index.html">← 返回官网首页</a>
+        <span>可通过环境变量 <code>ADMIN_PASSWORD</code> 自定义密码</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 后台主界面 -->
+  <div class="admin-app" id="appView" hidden>
+    <header class="admin-header">
+      <div class="container admin-bar">
+        <div class="ab-left">
+          <a href="/index.html" class="ab-logo" title="返回中福云官网">
+            <img class="brand-mark" src="/images/logo-mark.svg" alt="" />
+            <span class="brand-word"><b>中福云</b><em>中福云信息科技</em></span>
+          </a>
+          <span class="ab-sep"></span>
+          <div>
+            <strong>预约申请管理后台</strong>
+            <small>实时查看客户演示预约、跟进状态与导出台账</small>
+          </div>
+        </div>
+        <div class="ab-actions">
+          <a class="btn btn-outline btn-sm" href="/contact.html" target="_blank" rel="noopener">前台预约页 ↗</a>
+          <button class="btn btn-outline btn-sm" type="button" id="exportBtn">导出 CSV</button>
+          <button class="btn btn-outline btn-sm" type="button" id="refreshBtn">刷新数据</button>
+          <button class="btn btn-sm ab-logout" type="button" id="logoutBtn">退出登录</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container admin-main">
+      <!-- KPI 统计 -->
+      <section class="admin-kpis" aria-label="预约统计">
+        <div class="card kpi-box">
+          <span>累计预约申请</span>
+          <b id="statTotal">0</b>
+        </div>
+        <div class="card kpi-box is-blue">
+          <span>今日新增</span>
+          <b id="statToday">0</b>
+        </div>
+        <div class="card kpi-box is-amber">
+          <span>待跟进</span>
+          <b id="statPending">0</b>
+        </div>
+        <div class="card kpi-box is-green">
+          <span>已联系 / 已完成</span>
+          <b id="statHandled">0</b>
+        </div>
+      </section>
+
+      <!-- 筛选与搜索栏 -->
+      <section class="card admin-toolbar">
+        <div class="status-pills" id="statusPills" role="tablist">
+          <button class="is-active" data-status="all" type="button">全部</button>
+          <button data-status="pending" type="button">待跟进</button>
+          <button data-status="contacted" type="button">已联系</button>
+          <button data-status="completed" type="button">已完成</button>
+          <button data-status="archived" type="button">已归档</button>
+        </div>
+        <div class="tb-right">
+          <select id="typeFilter" aria-label="按咨询类型筛选">
+            <option value="all">全部咨询类型</option>
+            <option value="方案咨询与系统演示">方案咨询与系统演示</option>
+            <option value="项目招投标/预算评估">项目招投标 / 预算评估</option>
+            <option value="软硬件采购与系统集成">软硬件采购与系统集成</option>
+            <option value="生态渠道合作">生态渠道合作</option>
+            <option value="人才应聘咨询">人才应聘咨询</option>
+          </select>
+          <input id="searchInput" type="search" placeholder="搜索编号、姓名、手机、单位或需求..." />
+        </div>
+      </section>
+
+      <!-- 预约记录表格 -->
+      <section class="card admin-table-card">
+        <div class="table-meta">
+          <span id="resultCount">共 0 条记录</span>
+          <span class="muted" id="lastSync"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th style="width:178px">编号 / 提交时间</th>
+                <th style="width:168px">联系人 / 电话</th>
+                <th style="width:220px">单位与咨询类型</th>
+                <th>关注方向与需求简述</th>
+                <th style="width:104px">跟进状态</th>
+                <th style="width:132px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="emptyState" hidden>
+          <div class="empty-ic">📋</div>
+          <h3>暂无符合条件的预约申请</h3>
+          <p>客户在官网「联系我们」页面提交预约后，将实时同步显示在此处。</p>
+          <a class="btn btn-primary btn-sm" href="/contact.html" target="_blank" rel="noopener">前往前台测试提交</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 详情与跟进弹窗 -->
+  <div class="modal" id="detailModal" aria-hidden="true">
+    <div class="dialog admin-dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+      <button class="close-btn" type="button" id="closeModalBtn" aria-label="关闭">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="dlg-head">
+        <span class="chip" id="dlgId">ZFY-...</span>
+        <h3 id="dlgTitle">预约申请详情</h3>
+        <p id="dlgTime"></p>
+      </div>
+      <div class="dlg-grid" id="dlgInfo"></div>
+      <div class="dlg-note-box">
+        <label>客户需求简述</label>
+        <div class="dlg-note" id="dlgNote"></div>
+      </div>
+      <form id="updateForm" class="dlg-form">
+        <div class="row">
+          <div class="field">
+            <label for="dlgStatus">跟进状态</label>
+            <select id="dlgStatus" name="status">
+              <option value="pending">待跟进</option>
+              <option value="contacted">已联系</option>
+              <option value="completed">已完成</option>
+              <option value="archived">已归档</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>快捷联系</label>
+            <div class="quick-links">
+              <a class="btn btn-outline btn-sm" id="dlgCallLink" href="#">拨打电话</a>
+              <button class="btn btn-outline btn-sm" type="button" id="dlgCopyPhone">复制号码</button>
+            </div>
+          </div>
+        </div>
+        <div class="field" style="margin-top:14px">
+          <label for="dlgRemark">内部跟进备注</label>
+          <textarea id="dlgRemark" name="remark" placeholder="记录沟通进展、负责顾问、下次演示时间或方案报价进度..."></textarea>
+        </div>
+        <div class="dlg-actions">
+          <button class="btn btn-sm btn-danger-ghost" type="button" id="dlgDeleteBtn">删除记录</button>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-outline btn-sm" type="button" id="dlgCancelBtn">取消</button>
+            <button class="btn btn-primary btn-sm" type="submit" id="dlgSaveBtn">保存跟进</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="admin-toast" id="toast" aria-live="polite"></div>
+
+  <script type="module" src="/src/js/pages/admin.js"></script>
+</body>
+</html>

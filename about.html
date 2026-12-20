@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="zh-CN" class="no-js">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#165dff" />
   <title>关于我们 · 企业简介、荣誉资质与招贤纳士 | 福建中福云</title>
   <meta name="description" content="福建中福云信息科技有限公司成立于2014年，总部位于福州，国家级科技型中小企业，2026年完成天使轮融资。" />
-  <link rel="icon" href="/images/logo.png" type="image/png" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
   <style>
     .cert-wall{padding:20px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-xs)}
     .cert-wall img{width:100%;height:auto;border-radius:10px}
@@ -20,7 +21,7 @@
     .job-card li::before{content:'·';position:absolute;left:2px;color:var(--brand);font-weight:700}
   </style>
 </head>
-<body data-page="about" id="top">
+<body data-page="about" data-theme="about" id="top">
   <!-- @include header.html -->
   <main>
     <section class="page-hero">
@@ -36,7 +37,31 @@
             <div><b>AAA<sup>级</sup></b><span>企业信用</span></div>
           </div>
         </div>
-        <div class="ph-img"><img src="/images/biz-hq-day.jpg" alt="福建中福云总部" /></div>
+        <div class="banner-stage is-themed">
+          <svg class="stage-orbits" viewBox="0 0 600 400" fill="none" aria-hidden="true">
+            <ellipse cx="304" cy="242" rx="248" ry="86" stroke="currentColor" stroke-opacity="0.16" stroke-width="1.3" stroke-dasharray="6 6"/>
+            <ellipse cx="304" cy="242" rx="192" ry="64" stroke="currentColor" stroke-opacity="0.24" stroke-width="1.1"/>
+            <circle cx="88" cy="248" r="4" fill="currentColor" opacity="0.55"/>
+            <circle cx="524" cy="224" r="4.5" fill="currentColor" opacity="0.7"/>
+          </svg>
+          <div class="bs-main">
+            <img src="/images/banner-about.jpg" alt="福建中福云十二年深耕与科技总部 3D 主视觉" />
+          </div>
+          <div class="fcard fc-tl">
+            <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 15 8l6.5.9-4.7 4.6 1.1 6.5L12 17l-5.9 3 1.1-6.5L2.5 8.9 9 8z"/></svg></div>
+            <div>
+              <b>国家级科技型中小企业 <em>始于 2014</em></b>
+              <span>立足福州总部 · 服务全国 30 省市</span>
+            </div>
+          </div>
+          <div class="fcard fc-br">
+            <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 20 6v6c0 5-3.4 9.5-8 11-4.6-1.5-8-6-8-11V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+            <div>
+              <b>AAA 信用与自主研发实力</b>
+              <span>50+ 核心软件著作权 · ISO9001 认证</span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -149,9 +174,7 @@
           <div class="eyebrow">生态网络</div>
           <h2 class="h-display">客户与战略合作伙伴</h2>
         </div>
-        <div class="partner-wall" data-reveal>
-          <img src="/images/partners-wall.jpg" alt="福建中福云客户与合作伙伴墙" loading="lazy" />
-        </div>
+        <!-- @include partners-marquee.html -->
       </div>
     </section>
 
