@@ -46,8 +46,19 @@ function appointmentsApi() {
   }
 }
 
+/** Cloudflare Pages Worker：构建后把 cloudflare/_worker.js 复制到 dist 根目录 */
+function cloudflareWorker() {
+  return {
+    name: 'cloudflare-worker',
+    apply: 'build',
+    closeBundle() {
+      fs.copyFileSync(resolve(root, 'cloudflare/_worker.js'), resolve(root, 'dist/_worker.js'))
+    }
+  }
+}
+
 export default defineConfig({
-  plugins: [htmlInclude(), appointmentsApi()],
+  plugins: [htmlInclude(), appointmentsApi(), cloudflareWorker()],
   server: { port: 5188 },
   build: {
     chunkSizeWarningLimit: 1200,
