@@ -120,26 +120,14 @@ ul { margin: 0; padding: 0; list-style: none; }
   box-shadow: 0 6px 24px rgba(14, 37, 75, 0.06);
 }
 .site-header .bar { height: 100%; display: flex; align-items: center; gap: 32px; }
-.brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-.brand-mark { height: 34px; width: auto; display: block; flex: none; filter: drop-shadow(0 2px 6px rgba(34, 167, 255, 0.22)); }
-.brand-word { display: flex; flex-direction: column; justify-content: center; line-height: 1.1; }
-.brand-word b {
-  font-size: 20px; font-weight: 800; letter-spacing: 0.06em; color: var(--navy);
-  background: linear-gradient(135deg, #0b1f44 0%, #165dff 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
+.brand { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.brand-logo {
+  height: 36px; width: auto; object-fit: contain; display: block; flex: none;
+  transition: filter 0.25s ease;
 }
-.brand-word em {
-  font-style: normal; font-size: 10px; font-weight: 500; letter-spacing: 0.08em;
-  color: #6b81a0; margin-top: 2px;
-}
-.brand-word.is-dark b {
-  background: none; -webkit-background-clip: initial; background-clip: initial; color: #ffffff;
-  font-size: 22px;
-}
-.brand-word.is-dark em { color: rgba(186, 214, 248, 0.72); font-size: 10.5px; letter-spacing: 0.05em; }
 .brand .brand-sub {
-  margin-left: 2px; padding-left: 11px; border-left: 1px solid var(--line-strong);
-  font-size: 11px; color: var(--muted); line-height: 1.32; font-weight: 500;
+  padding-left: 12px; border-left: 1px solid var(--line-strong);
+  font-size: 11.5px; color: var(--muted); line-height: 1.32; font-weight: 500;
 }
 .nav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 .nav > li { position: relative; }
@@ -516,14 +504,8 @@ body[data-page="index"] .site-header:not(.is-scrolled) {
   background: rgba(6, 17, 36, 0.38);
   border-bottom-color: rgba(96, 165, 250, 0.14);
 }
-body[data-page="index"] .site-header:not(.is-scrolled) .brand-mark {
-  filter: drop-shadow(0 0 12px rgba(56, 226, 244, 0.38));
-}
-body[data-page="index"] .site-header:not(.is-scrolled) .brand-word b {
-  background: none; -webkit-background-clip: initial; background-clip: initial; color: #ffffff;
-}
-body[data-page="index"] .site-header:not(.is-scrolled) .brand-word em {
-  color: rgba(191, 219, 254, 0.76);
+body[data-page="index"] .site-header:not(.is-scrolled) .brand-logo {
+  filter: brightness(0) invert(1);
 }
 body[data-page="index"] .site-header:not(.is-scrolled) .brand-sub {
   color: rgba(186, 214, 248, 0.72);
@@ -1529,10 +1511,11 @@ body[data-page="index"] .kpi-strip span {
 .site-footer { background: #0b1f44; color: rgba(255, 255, 255, 0.8); padding: 64px 0 28px; }
 .footer-grid { display: grid; grid-template-columns: 1.55fr repeat(3, 1fr) 1.35fr; gap: 36px; }
 .footer-about .f-logo {
-  display: inline-flex; align-items: center; gap: 11px; padding: 4px 0;
+  display: inline-flex; align-items: center; padding: 2px 0;
 }
-.footer-about .f-logo .brand-mark {
-  height: 36px; filter: drop-shadow(0 0 12px rgba(56, 226, 244, 0.32));
+.footer-about .f-logo img {
+  height: 36px; width: auto; display: block;
+  filter: brightness(0) invert(1); opacity: 0.96;
 }
 .footer-about p { margin-top: 14px; font-size: 13.5px; color: rgba(214, 228, 250, 0.78); line-height: 1.7; max-width: 310px; }
 .footer-grid h5 { font-size: 14px; font-weight: 700; color: #ffffff; margin-bottom: 14px; }
