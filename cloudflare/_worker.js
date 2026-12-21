@@ -1,27 +1,38 @@
 /**
  * 福建中福云官网 · Cloudflare Pages Worker（高级模式 _worker.js）
  *
- * 与 netlify/functions/appointments.mjs 等价实现，接口与行为保持一致：
+ * 与 server/appointments-api.mjs 及 netlify/functions/appointments.mjs 等价实现：
+ *   GET    /api/cms/content                  公开读取官网 CMS 内容覆盖配置
+ *   GET    /api/media/:id                    公开读取后台上传的配图
  *   POST   /api/appointments                 公开提交预约申请
  *   POST   /api/admin/login                  后台登录（Set-Cookie 会话）
  *   POST   /api/admin/logout                 退出登录
  *   GET    /api/admin/me                     登录态检查
+ *   GET    /api/admin/cms/content            获取 CMS 配置（需登录）
+ *   PUT    /api/admin/cms/content            保存/合并 CMS 配置（需登录）
+ *   POST   /api/admin/cms/reset              重置页面或全站 CMS 配置（需登录）
+ *   GET    /api/admin/cms/media              已上传媒体列表（需登录）
+ *   POST   /api/admin/cms/media              上传配图（需登录）
+ *   DELETE /api/admin/cms/media/:id          删除配图（需登录）
  *   GET    /api/admin/appointments           预约列表 + 统计（需登录）
  *   GET    /api/admin/appointments/export.csv 导出 CSV（需登录）
  *   PATCH  /api/admin/appointments/:id       更新状态/备注（需登录）
  *   DELETE /api/admin/appointments/:id       删除记录（需登录）
  * 其余请求透传静态资源（env.ASSETS）。
  *
- * 数据存 Cloudflare KV：绑定名 APPOINTMENTS_KV，键 records（JSON 数组）。
- * 环境变量（可选）：ADMIN_PASSWORD、ADMIN_SECRET；未设置时与 Netlify 版
- * 相同的默认口径。生产环境建议在 Pages 项目设置中配置 ADMIN_PASSWORD。
- *
- * 构建时由 vite.config.js 的 cloudflareWorker 插件复制为 dist/_worker.js。
+ * 数据存 Cloudflare KV：绑定名 APPOINTMENTS_KV
+ *   - records             预约记录 JSON 数组
+ *   - cms:content         官网 CMS 配置 JSON 对象
+ *   - cms:media:index     上传图片索引 JSON 数组
+ *   - cms:media:<id>      上传图片二进制 + metadata.contentType
  */
 
 const COOKIE_NAME = 'zfy_admin_session'
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7
 const RECORDS_KEY = 'records'
+const CMS_CONTENT_KEY = 'cms:content'
+const CMS_MEDIA_INDEX_KEY = 'cms:media:index'
+const CMS_MEDIA_PREFIX = 'cms:media:'
 
 const VALID_STATUSES = new Set(['pending', 'contacted', 'completed', 'archived'])
 const STATUS_LABELS = {
@@ -30,6 +41,15 @@ const STATUS_LABELS = {
   completed: '已完成',
   archived: '已归档'
 }
+
+const ALLOWED_IMAGE_TYPES = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/gif': '.gif',
+  'image/svg+xml': '.svg'
+}
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024
 
 const enc = new TextEncoder()
 
@@ -41,6 +61,13 @@ function bytesToBase64Url(buf) {
   let bin = ''
   for (const b of new Uint8Array(buf)) bin += String.fromCharCode(b)
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+function base64ToBytes(b64) {
+  const bin = atob(b64)
+  const out = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
+  return out
 }
 
 async function sha256Hex(text) {
@@ -144,6 +171,12 @@ function makeId(records) {
   return `${prefix}${String(todayCount + 1).padStart(3, '0')}-${rand}`
 }
 
+function makeMediaId(ext) {
+  const ts = Date.now().toString(36)
+  const rand = bytesToHex(crypto.getRandomValues(new Uint8Array(4)))
+  return `m_${ts}_${rand}${ext}`
+}
+
 function computeStats(records) {
   const localToday = formatDateTime(new Date().toISOString()).slice(0, 10)
   const stats = { total: records.length, today: 0, pending: 0, contacted: 0, completed: 0, archived: 0 }
@@ -152,6 +185,29 @@ function computeStats(records) {
     if (formatDateTime(r.createdAt).slice(0, 10) === localToday) stats.today += 1
   }
   return stats
+}
+
+function sanitizeOverrides(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return {}
+  const out = {}
+  for (const [k, v] of Object.entries(input)) {
+    if (typeof k !== 'string' || k.length > 160) continue
+    if (v === null || v === undefined) continue
+    if (typeof v === 'string') out[k] = v.slice(0, 10000)
+    else if (typeof v === 'number' || typeof v === 'boolean') out[k] = String(v)
+  }
+  return out
+}
+
+function sanitizeCollections(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return {}
+  const allowedKeys = new Set(['heroSlides', 'platformSteps', 'cases', 'news'])
+  const out = {}
+  for (const [k, v] of Object.entries(input)) {
+    if (!allowedKeys.has(k)) continue
+    if (Array.isArray(v)) out[k] = v.slice(0, 80)
+  }
+  return out
 }
 
 async function readRecords(env) {
@@ -163,11 +219,62 @@ async function writeRecords(env, records) {
   await env.APPOINTMENTS_KV.put(RECORDS_KEY, JSON.stringify(records))
 }
 
+async function readCmsContent(env) {
+  const data = await env.APPOINTMENTS_KV.get(CMS_CONTENT_KEY, { type: 'json' })
+  return {
+    version: Number(data?.version) || 0,
+    updatedAt: typeof data?.updatedAt === 'string' ? data.updatedAt : '',
+    overrides: data?.overrides && typeof data.overrides === 'object' ? data.overrides : {},
+    collections: data?.collections && typeof data.collections === 'object' ? data.collections : {}
+  }
+}
+
+async function writeCmsContent(env, content) {
+  await env.APPOINTMENTS_KV.put(CMS_CONTENT_KEY, JSON.stringify(content))
+}
+
+async function readMediaIndex(env) {
+  const data = await env.APPOINTMENTS_KV.get(CMS_MEDIA_INDEX_KEY, { type: 'json' })
+  return Array.isArray(data) ? data : []
+}
+
+async function writeMediaIndex(env, items) {
+  await env.APPOINTMENTS_KV.put(CMS_MEDIA_INDEX_KEY, JSON.stringify(items))
+}
+
 async function handleApi(req, env) {
   const url = new URL(req.url)
   const pathname = url.pathname
   const method = req.method.toUpperCase()
   const { adminPassword, sessionSecret } = await getAuthConfig(env)
+
+  // 0. 公开接口：获取官网动态 CMS 内容
+  if (pathname === '/api/cms/content' && method === 'GET') {
+    const content = await readCmsContent(env)
+    return jsonResp(200, { ok: true, ...content }, { 'Cache-Control': 'no-cache' })
+  }
+
+  // 0b. 公开接口：读取已上传的配图
+  const mediaGetMatch = pathname.match(/^\/api\/media\/([a-zA-Z0-9_.-]+)$/)
+  if (mediaGetMatch && method === 'GET') {
+    const id = mediaGetMatch[1]
+    const res = await env.APPOINTMENTS_KV.getWithMetadata(`${CMS_MEDIA_PREFIX}${id}`, {
+      type: 'arrayBuffer'
+    })
+    if (!res || !res.value) {
+      return new Response('Not Found', { status: 404 })
+    }
+    const contentType = res.metadata?.contentType || 'application/octet-stream'
+    const headers = {
+      'Content-Type': contentType,
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      'X-Content-Type-Options': 'nosniff'
+    }
+    if (contentType === 'image/svg+xml') {
+      headers['Content-Security-Policy'] = "default-src 'none'; sandbox"
+    }
+    return new Response(res.value, { status: 200, headers })
+  }
 
   // 1. 公开接口：提交预约申请
   if (pathname === '/api/appointments' && method === 'POST') {
@@ -249,6 +356,135 @@ async function handleApi(req, env) {
       return jsonResp(401, { ok: false, error: '未登录或登录已过期，请重新登录。' })
     }
 
+    // ===== CMS 内容管理接口 =====
+    if (pathname === '/api/admin/cms/content' && method === 'GET') {
+      const content = await readCmsContent(env)
+      return jsonResp(200, { ok: true, ...content })
+    }
+
+    if (pathname === '/api/admin/cms/content' && method === 'PUT') {
+      const body = await req.json().catch(() => null)
+      if (!body || typeof body !== 'object') {
+        return jsonResp(400, { ok: false, error: '请求格式错误（需为 JSON）。' })
+      }
+      const current = await readCmsContent(env)
+      const mode = body.mode === 'replace' ? 'replace' : 'merge'
+
+      let nextOverrides = mode === 'replace' ? {} : { ...current.overrides }
+      if (body.overrides && typeof body.overrides === 'object') {
+        for (const [k, v] of Object.entries(body.overrides)) {
+          if (typeof k !== 'string' || k.length > 160) continue
+          if (v === null || v === undefined) delete nextOverrides[k]
+          else if (typeof v === 'string') nextOverrides[k] = v.slice(0, 10000)
+        }
+      }
+      nextOverrides = sanitizeOverrides(nextOverrides)
+
+      let nextCollections = mode === 'replace' ? {} : { ...current.collections }
+      if (body.collections && typeof body.collections === 'object') {
+        for (const [k, v] of Object.entries(body.collections)) {
+          if (v === null) delete nextCollections[k]
+          else if (Array.isArray(v)) nextCollections[k] = v.slice(0, 80)
+        }
+      }
+      nextCollections = sanitizeCollections(nextCollections)
+
+      const next = {
+        version: (current.version || 0) + 1,
+        updatedAt: new Date().toISOString(),
+        overrides: nextOverrides,
+        collections: nextCollections
+      }
+      await writeCmsContent(env, next)
+      return jsonResp(200, { ok: true, ...next })
+    }
+
+    if (pathname === '/api/admin/cms/reset' && method === 'POST') {
+      const body = await req.json().catch(() => ({}))
+      const current = await readCmsContent(env)
+      const prefixes = Array.isArray(body.prefixes) ? body.prefixes.filter((x) => typeof x === 'string') : null
+      const dropCollections = Array.isArray(body.collections) ? body.collections : null
+
+      let nextOverrides = {}
+      let nextCollections = {}
+      if (prefixes && prefixes.length) {
+        nextOverrides = { ...current.overrides }
+        for (const k of Object.keys(nextOverrides)) {
+          if (prefixes.some((p) => k.startsWith(p))) delete nextOverrides[k]
+        }
+        nextCollections = { ...current.collections }
+        if (dropCollections) {
+          for (const c of dropCollections) delete nextCollections[c]
+        }
+      }
+
+      const next = {
+        version: (current.version || 0) + 1,
+        updatedAt: new Date().toISOString(),
+        overrides: nextOverrides,
+        collections: nextCollections
+      }
+      await writeCmsContent(env, next)
+      return jsonResp(200, { ok: true, ...next })
+    }
+
+    // ===== 媒体素材管理接口 =====
+    if (pathname === '/api/admin/cms/media' && method === 'GET') {
+      const items = await readMediaIndex(env)
+      return jsonResp(200, { ok: true, items })
+    }
+
+    if (pathname === '/api/admin/cms/media' && method === 'POST') {
+      const body = await req.json().catch(() => null)
+      if (!body || typeof body !== 'object') {
+        return jsonResp(400, { ok: false, error: '请求格式错误。' })
+      }
+      const contentType = cleanStr(body.contentType, 60).toLowerCase()
+      const ext = ALLOWED_IMAGE_TYPES[contentType]
+      if (!ext) {
+        return jsonResp(400, { ok: false, error: '仅支持 JPG、PNG、WebP、GIF 或 SVG 格式图片。' })
+      }
+      const rawB64 = typeof body.dataBase64 === 'string' ? body.dataBase64.replace(/^data:[^;]+;base64,/, '') : ''
+      if (!rawB64) {
+        return jsonResp(400, { ok: false, error: '未收到图片文件内容。' })
+      }
+      const bytes = base64ToBytes(rawB64)
+      if (!bytes.length || bytes.length > MAX_IMAGE_BYTES) {
+        return jsonResp(413, { ok: false, error: '图片体积超过 4MB 限制，请压缩后再上传。' })
+      }
+      const id = makeMediaId(ext)
+      await env.APPOINTMENTS_KV.put(`${CMS_MEDIA_PREFIX}${id}`, bytes.buffer, {
+        metadata: { contentType }
+      })
+      const item = {
+        id,
+        url: `/api/media/${id}`,
+        filename: cleanStr(body.filename, 120) || id,
+        contentType,
+        size: bytes.length,
+        createdAt: new Date().toISOString()
+      }
+      const list = await readMediaIndex(env)
+      list.unshift(item)
+      await writeMediaIndex(env, list)
+      return jsonResp(201, { ok: true, item })
+    }
+
+    const mediaDelMatch = pathname.match(/^\/api\/admin\/cms\/media\/([a-zA-Z0-9_.-]+)$/)
+    if (mediaDelMatch && method === 'DELETE') {
+      const id = mediaDelMatch[1]
+      const list = await readMediaIndex(env)
+      const idx = list.findIndex((x) => x.id === id)
+      if (idx === -1) {
+        return jsonResp(404, { ok: false, error: '未找到该媒体文件。' })
+      }
+      list.splice(idx, 1)
+      await writeMediaIndex(env, list)
+      await env.APPOINTMENTS_KV.delete(`${CMS_MEDIA_PREFIX}${id}`)
+      return jsonResp(200, { ok: true, id })
+    }
+
+    // ===== 预约管理接口 =====
     // 5. 获取预约列表 + 统计
     if (pathname === '/api/admin/appointments' && method === 'GET') {
       const all = await readRecords(env)
@@ -339,11 +575,17 @@ async function handleApi(req, env) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url)
-    if (url.pathname === '/api/appointments' || url.pathname.startsWith('/api/admin/')) {
+    const p = url.pathname
+    if (
+      p === '/api/appointments' ||
+      p.startsWith('/api/admin/') ||
+      p.startsWith('/api/cms/') ||
+      p.startsWith('/api/media/')
+    ) {
       try {
         return await handleApi(req, env)
       } catch (err) {
-        console.error('[cloudflare/appointments]', err)
+        console.error('[cloudflare/api]', err)
         return jsonResp(500, { ok: false, error: '服务器内部错误，请稍后重试。' })
       }
     }

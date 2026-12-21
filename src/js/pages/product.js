@@ -10,19 +10,20 @@ const btns = [...document.querySelectorAll('#modList button')]
 const panes = [...document.querySelectorAll('#modPanel .mod-pane')]
 
 if (btns.length && panes.length) {
-  const items = panes.map((pane, idx) => {
-    const img = pane.querySelector('.mod-photo img')
-    const h3 = pane.querySelector('h3')
-    const sub = pane.querySelector('.sub')
-    const btnText = btns[idx]?.textContent?.replace(/^\d+\s*/, '').trim() || h3?.textContent || ''
-    return {
-      src: img?.getAttribute('src') || '',
-      label: btnText,
-      title: h3?.textContent?.trim() || btnText,
-      desc: sub?.textContent?.trim() || '',
-      lightBg: pane.querySelector('.mod-photo')?.classList.contains('is-c4d') || false
-    }
-  })
+  const getLiveItems = () =>
+    panes.map((pane, idx) => {
+      const img = pane.querySelector('.mod-photo img')
+      const h3 = pane.querySelector('h3')
+      const sub = pane.querySelector('.sub')
+      const btnText = btns[idx]?.textContent?.replace(/^\d+\s*/, '').trim() || h3?.textContent || ''
+      return {
+        src: img?.getAttribute('src') || '',
+        label: btnText,
+        title: h3?.textContent?.trim() || btnText,
+        desc: sub?.textContent?.trim() || '',
+        lightBg: pane.querySelector('.mod-photo')?.classList.contains('is-c4d') || false
+      }
+    })
 
   const showcase = createAutoShowcase({
     container: modTabs,
@@ -48,7 +49,7 @@ if (btns.length && panes.length) {
 
     const openFs = () => {
       showcase.pause()
-      openDemoLightbox(items, idx, (syncedIdx) => {
+      openDemoLightbox(getLiveItems(), idx, (syncedIdx) => {
         showcase.select(syncedIdx, { pause: true })
       })
     }

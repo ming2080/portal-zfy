@@ -7,6 +7,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT_DIR = path.resolve(__dirname, '..')
 const DATA_DIR = path.join(ROOT_DIR, 'data')
 const DATA_FILE = path.join(DATA_DIR, 'appointments.json')
+const CMS_FILE = path.join(DATA_DIR, 'cms-content.json')
+const MEDIA_INDEX_FILE = path.join(DATA_DIR, 'media-index.json')
+const UPLOADS_DIR = path.join(DATA_DIR, 'uploads')
 
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'zfy2026'
 const SESSION_SECRET =
@@ -23,11 +26,26 @@ const STATUS_LABELS = {
   archived: '已归档'
 }
 
+const ALLOWED_IMAGE_TYPES = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/gif': '.gif',
+  'image/svg+xml': '.svg'
+}
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024 // 4MB
+
 function ensureStore() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true })
-  if (!fs.existsSync(DATA_FILE)) {
-    fs.writeFileSync(DATA_FILE, '[]\n', 'utf8')
-  }
+  if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true })
+  if (!fs.existsSync(DATA_FILE)) fs.writeFileSync(DATA_FILE, '[]\n', 'utf8')
+}
+
+function atomicWriteJson(filePath, data) {
+  ensureStore()
+  const tmp = `${filePath}.${process.pid}.${Date.now()}.tmp`
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2) + '\n', 'utf8')
+  fs.renameSync(tmp, filePath)
 }
 
 function readRecords() {
@@ -42,10 +60,51 @@ function readRecords() {
 }
 
 function writeRecords(records) {
+  atomicWriteJson(DATA_FILE, records)
+}
+
+function defaultCmsContent() {
+  return {
+    version: 0,
+    updatedAt: '',
+    overrides: {},
+    collections: {}
+  }
+}
+
+function readCmsContent() {
   ensureStore()
-  const tmp = `${DATA_FILE}.${process.pid}.${Date.now()}.tmp`
-  fs.writeFileSync(tmp, JSON.stringify(records, null, 2) + '\n', 'utf8')
-  fs.renameSync(tmp, DATA_FILE)
+  try {
+    if (!fs.existsSync(CMS_FILE)) return defaultCmsContent()
+    const parsed = JSON.parse(fs.readFileSync(CMS_FILE, 'utf8'))
+    return {
+      version: Number(parsed?.version) || 0,
+      updatedAt: typeof parsed?.updatedAt === 'string' ? parsed.updatedAt : '',
+      overrides: parsed?.overrides && typeof parsed.overrides === 'object' ? parsed.overrides : {},
+      collections: parsed?.collections && typeof parsed.collections === 'object' ? parsed.collections : {}
+    }
+  } catch {
+    return defaultCmsContent()
+  }
+}
+
+function writeCmsContent(content) {
+  atomicWriteJson(CMS_FILE, content)
+}
+
+function readMediaIndex() {
+  ensureStore()
+  try {
+    if (!fs.existsSync(MEDIA_INDEX_FILE)) return []
+    const parsed = JSON.parse(fs.readFileSync(MEDIA_INDEX_FILE, 'utf8'))
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
+function writeMediaIndex(list) {
+  atomicWriteJson(MEDIA_INDEX_FILE, list)
 }
 
 function makeId(records) {
@@ -57,6 +116,12 @@ function makeId(records) {
   const todayCount = records.filter((r) => typeof r.id === 'string' && r.id.startsWith(prefix)).length
   const rand = crypto.randomBytes(2).toString('hex').toUpperCase()
   return `${prefix}${String(todayCount + 1).padStart(3, '0')}-${rand}`
+}
+
+function makeMediaId(ext) {
+  const ts = Date.now().toString(36)
+  const rand = crypto.randomBytes(4).toString('hex')
+  return `m_${ts}_${rand}${ext}`
 }
 
 function signToken(exp) {
@@ -113,7 +178,7 @@ function sendJson(res, status, data, extraHeaders = {}) {
   res.end(body)
 }
 
-function readBody(req, maxBytes = 64 * 1024) {
+function readBody(req, maxBytes = 256 * 1024) {
   return new Promise((resolve, reject) => {
     let size = 0
     const chunks = []
@@ -177,9 +242,34 @@ function computeStats(records) {
   return stats
 }
 
+function sanitizeOverrides(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return {}
+  const out = {}
+  for (const [k, v] of Object.entries(input)) {
+    if (typeof k !== 'string' || k.length > 160) continue
+    if (v === null || v === undefined) continue
+    if (typeof v === 'string') {
+      out[k] = v.slice(0, 10000)
+    } else if (typeof v === 'number' || typeof v === 'boolean') {
+      out[k] = String(v)
+    }
+  }
+  return out
+}
+
+function sanitizeCollections(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return {}
+  const allowedKeys = new Set(['heroSlides', 'platformSteps', 'cases', 'news'])
+  const out = {}
+  for (const [k, v] of Object.entries(input)) {
+    if (!allowedKeys.has(k)) continue
+    if (Array.isArray(v)) out[k] = v.slice(0, 80)
+  }
+  return out
+}
+
 /**
- * 统一的预约与后台管理 API 处理器（支持 Vite 开发中间件与生产 Node 服务共用）
- * 返回 true 表示已处理该请求，false 表示交给后续静态资源路由处理
+ * 统一的预约、CMS 内容管理与媒体 API 处理器（支持 Vite 开发中间件与生产 Node 服务共用）
  */
 export async function handleApiRequest(req, res) {
   const url = new URL(req.url || '/', 'http://localhost')
@@ -196,6 +286,51 @@ export async function handleApiRequest(req, res) {
   if (!pathname.startsWith('/api/')) return false
 
   try {
+    // 0. 公开接口：获取官网动态 CMS 内容
+    if (pathname === '/api/cms/content' && method === 'GET') {
+      const content = readCmsContent()
+      sendJson(res, 200, { ok: true, ...content }, { 'Cache-Control': 'no-cache' })
+      return true
+    }
+
+    // 0b. 公开接口：读取已上传的媒体图片
+    const mediaGetMatch = pathname.match(/^\/api\/media\/([a-zA-Z0-9_.-]+)$/)
+    if (mediaGetMatch && method === 'GET') {
+      const id = mediaGetMatch[1]
+      if (id.includes('..') || id.includes('/')) {
+        res.writeHead(400)
+        res.end('Bad Request')
+        return true
+      }
+      const filePath = path.join(UPLOADS_DIR, id)
+      if (!filePath.startsWith(UPLOADS_DIR) || !fs.existsSync(filePath)) {
+        res.writeHead(404)
+        res.end('Not Found')
+        return true
+      }
+      const ext = path.extname(id).toLowerCase()
+      const ctMap = {
+        '.jpg': 'image/jpeg',
+        '.jpeg': 'image/jpeg',
+        '.png': 'image/png',
+        '.webp': 'image/webp',
+        '.gif': 'image/gif',
+        '.svg': 'image/svg+xml'
+      }
+      const contentType = ctMap[ext] || 'application/octet-stream'
+      const headers = {
+        'Content-Type': contentType,
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        'X-Content-Type-Options': 'nosniff'
+      }
+      if (contentType === 'image/svg+xml') {
+        headers['Content-Security-Policy'] = "default-src 'none'; sandbox"
+      }
+      res.writeHead(200, headers)
+      fs.createReadStream(filePath).pipe(res)
+      return true
+    }
+
     // 1. 公开接口：提交预约申请
     if (pathname === '/api/appointments' && method === 'POST') {
       const body = await readBody(req)
@@ -304,6 +439,147 @@ export async function handleApiRequest(req, res) {
         return true
       }
 
+      // ===== CMS 内容管理接口 =====
+      if (pathname === '/api/admin/cms/content' && method === 'GET') {
+        const content = readCmsContent()
+        sendJson(res, 200, { ok: true, ...content })
+        return true
+      }
+
+      if (pathname === '/api/admin/cms/content' && method === 'PUT') {
+        const body = await readBody(req, 2 * 1024 * 1024)
+        const current = readCmsContent()
+        const mode = body.mode === 'replace' ? 'replace' : 'merge'
+
+        let nextOverrides = mode === 'replace' ? {} : { ...current.overrides }
+        if (body.overrides && typeof body.overrides === 'object') {
+          for (const [k, v] of Object.entries(body.overrides)) {
+            if (typeof k !== 'string' || k.length > 160) continue
+            if (v === null || v === undefined) {
+              delete nextOverrides[k]
+            } else if (typeof v === 'string') {
+              nextOverrides[k] = v.slice(0, 10000)
+            }
+          }
+        }
+        nextOverrides = sanitizeOverrides(nextOverrides)
+
+        let nextCollections = mode === 'replace' ? {} : { ...current.collections }
+        if (body.collections && typeof body.collections === 'object') {
+          for (const [k, v] of Object.entries(body.collections)) {
+            if (v === null) {
+              delete nextCollections[k]
+            } else if (Array.isArray(v)) {
+              nextCollections[k] = v.slice(0, 80)
+            }
+          }
+        }
+        nextCollections = sanitizeCollections(nextCollections)
+
+        const next = {
+          version: (current.version || 0) + 1,
+          updatedAt: new Date().toISOString(),
+          overrides: nextOverrides,
+          collections: nextCollections
+        }
+        writeCmsContent(next)
+        sendJson(res, 200, { ok: true, ...next })
+        return true
+      }
+
+      if (pathname === '/api/admin/cms/reset' && method === 'POST') {
+        const body = await readBody(req)
+        const current = readCmsContent()
+        const prefixes = Array.isArray(body.prefixes) ? body.prefixes.filter((x) => typeof x === 'string') : null
+        const dropCollections = Array.isArray(body.collections) ? body.collections : null
+
+        let nextOverrides = {}
+        let nextCollections = {}
+        if (prefixes && prefixes.length) {
+          nextOverrides = { ...current.overrides }
+          for (const k of Object.keys(nextOverrides)) {
+            if (prefixes.some((p) => k.startsWith(p))) delete nextOverrides[k]
+          }
+          nextCollections = { ...current.collections }
+          if (dropCollections) {
+            for (const c of dropCollections) delete nextCollections[c]
+          }
+        }
+
+        const next = {
+          version: (current.version || 0) + 1,
+          updatedAt: new Date().toISOString(),
+          overrides: nextOverrides,
+          collections: nextCollections
+        }
+        writeCmsContent(next)
+        sendJson(res, 200, { ok: true, ...next })
+        return true
+      }
+
+      // ===== 媒体素材管理接口 =====
+      if (pathname === '/api/admin/cms/media' && method === 'GET') {
+        const items = readMediaIndex()
+        sendJson(res, 200, { ok: true, items })
+        return true
+      }
+
+      if (pathname === '/api/admin/cms/media' && method === 'POST') {
+        const body = await readBody(req, 6 * 1024 * 1024)
+        const contentType = cleanStr(body.contentType, 60).toLowerCase()
+        const ext = ALLOWED_IMAGE_TYPES[contentType]
+        if (!ext) {
+          sendJson(res, 400, { ok: false, error: '仅支持 JPG、PNG、WebP、GIF 或 SVG 格式图片。' })
+          return true
+        }
+        const rawB64 = typeof body.dataBase64 === 'string' ? body.dataBase64.replace(/^data:[^;]+;base64,/, '') : ''
+        if (!rawB64) {
+          sendJson(res, 400, { ok: false, error: '未收到图片文件内容。' })
+          return true
+        }
+        const buf = Buffer.from(rawB64, 'base64')
+        if (!buf.length || buf.length > MAX_IMAGE_BYTES) {
+          sendJson(res, 413, { ok: false, error: '图片体积超过 4MB 限制，请压缩后再上传。' })
+          return true
+        }
+        ensureStore()
+        const id = makeMediaId(ext)
+        fs.writeFileSync(path.join(UPLOADS_DIR, id), buf)
+        const item = {
+          id,
+          url: `/api/media/${id}`,
+          filename: cleanStr(body.filename, 120) || id,
+          contentType,
+          size: buf.length,
+          createdAt: new Date().toISOString()
+        }
+        const list = readMediaIndex()
+        list.unshift(item)
+        writeMediaIndex(list)
+        sendJson(res, 201, { ok: true, item })
+        return true
+      }
+
+      const mediaDelMatch = pathname.match(/^\/api\/admin\/cms\/media\/([a-zA-Z0-9_.-]+)$/)
+      if (mediaDelMatch && method === 'DELETE') {
+        const id = mediaDelMatch[1]
+        const list = readMediaIndex()
+        const idx = list.findIndex((x) => x.id === id)
+        if (idx === -1) {
+          sendJson(res, 404, { ok: false, error: '未找到该媒体文件。' })
+          return true
+        }
+        list.splice(idx, 1)
+        writeMediaIndex(list)
+        const fp = path.join(UPLOADS_DIR, id)
+        if (fp.startsWith(UPLOADS_DIR) && fs.existsSync(fp)) {
+          fs.unlinkSync(fp)
+        }
+        sendJson(res, 200, { ok: true, id })
+        return true
+      }
+
+      // ===== 预约管理接口 =====
       // 5. 获取预约列表 + 统计
       if (pathname === '/api/admin/appointments' && method === 'GET') {
         const all = readRecords()
@@ -338,7 +614,7 @@ export async function handleApiRequest(req, res) {
         return true
       }
 
-      // 6. 导出 CSV（UTF-8 BOM，Excel 直接打开不乱码）
+      // 6. 导出 CSV
       if (pathname === '/api/admin/appointments/export.csv' && method === 'GET') {
         const all = readRecords()
         const status = url.searchParams.get('status') || ''

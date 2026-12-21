@@ -5,6 +5,9 @@ const COOKIE_NAME = 'zfy_admin_session'
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7
 const STORE_NAME = 'zfy-appointments'
 const RECORDS_KEY = 'records'
+const CMS_CONTENT_KEY = 'cms:content'
+const CMS_MEDIA_INDEX_KEY = 'cms:media:index'
+const CMS_MEDIA_PREFIX = 'cms:media:'
 
 const VALID_STATUSES = new Set(['pending', 'contacted', 'completed', 'archived'])
 const STATUS_LABELS = {
@@ -13,6 +16,15 @@ const STATUS_LABELS = {
   completed: '已完成',
   archived: '已归档'
 }
+
+const ALLOWED_IMAGE_TYPES = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/gif': '.gif',
+  'image/svg+xml': '.svg'
+}
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024
 
 function getAuthConfig() {
   const adminPassword = Netlify.env.get('ADMIN_PASSWORD') || 'zfy2026'
@@ -92,6 +104,12 @@ function makeId(records) {
   return `${prefix}${String(todayCount + 1).padStart(3, '0')}-${rand}`
 }
 
+function makeMediaId(ext) {
+  const ts = Date.now().toString(36)
+  const rand = crypto.randomBytes(4).toString('hex')
+  return `m_${ts}_${rand}${ext}`
+}
+
 function computeStats(records) {
   const localToday = formatDateTime(new Date().toISOString()).slice(0, 10)
   const stats = {
@@ -111,6 +129,29 @@ function computeStats(records) {
   return stats
 }
 
+function sanitizeOverrides(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return {}
+  const out = {}
+  for (const [k, v] of Object.entries(input)) {
+    if (typeof k !== 'string' || k.length > 160) continue
+    if (v === null || v === undefined) continue
+    if (typeof v === 'string') out[k] = v.slice(0, 10000)
+    else if (typeof v === 'number' || typeof v === 'boolean') out[k] = String(v)
+  }
+  return out
+}
+
+function sanitizeCollections(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return {}
+  const allowedKeys = new Set(['heroSlides', 'platformSteps', 'cases', 'news'])
+  const out = {}
+  for (const [k, v] of Object.entries(input)) {
+    if (!allowedKeys.has(k)) continue
+    if (Array.isArray(v)) out[k] = v.slice(0, 80)
+  }
+  return out
+}
+
 async function readRecords() {
   const store = getStore(STORE_NAME)
   const data = await store.get(RECORDS_KEY, { type: 'json' })
@@ -122,6 +163,33 @@ async function writeRecords(records) {
   await store.setJSON(RECORDS_KEY, records)
 }
 
+async function readCmsContent() {
+  const store = getStore(STORE_NAME)
+  const data = await store.get(CMS_CONTENT_KEY, { type: 'json' })
+  return {
+    version: Number(data?.version) || 0,
+    updatedAt: typeof data?.updatedAt === 'string' ? data.updatedAt : '',
+    overrides: data?.overrides && typeof data.overrides === 'object' ? data.overrides : {},
+    collections: data?.collections && typeof data.collections === 'object' ? data.collections : {}
+  }
+}
+
+async function writeCmsContent(content) {
+  const store = getStore(STORE_NAME)
+  await store.setJSON(CMS_CONTENT_KEY, content)
+}
+
+async function readMediaIndex() {
+  const store = getStore(STORE_NAME)
+  const data = await store.get(CMS_MEDIA_INDEX_KEY, { type: 'json' })
+  return Array.isArray(data) ? data : []
+}
+
+async function writeMediaIndex(items) {
+  const store = getStore(STORE_NAME)
+  await store.setJSON(CMS_MEDIA_INDEX_KEY, items)
+}
+
 export default async (req, context) => {
   const url = new URL(req.url)
   const pathname = url.pathname
@@ -129,6 +197,33 @@ export default async (req, context) => {
   const { adminPassword, sessionSecret } = getAuthConfig()
 
   try {
+    // 0. 公开接口：获取官网动态 CMS 内容
+    if (pathname === '/api/cms/content' && method === 'GET') {
+      const content = await readCmsContent()
+      return jsonResp(200, { ok: true, ...content }, { 'Cache-Control': 'no-cache' })
+    }
+
+    // 0b. 公开接口：读取已上传的配图
+    const mediaGetMatch = pathname.match(/^\/api\/media\/([a-zA-Z0-9_.-]+)$/)
+    if (mediaGetMatch && method === 'GET') {
+      const id = mediaGetMatch[1]
+      const store = getStore(STORE_NAME)
+      const res = await store.getWithMetadata(`${CMS_MEDIA_PREFIX}${id}`, { type: 'arrayBuffer' })
+      if (!res || !res.data) {
+        return new Response('Not Found', { status: 404 })
+      }
+      const contentType = res.metadata?.contentType || 'application/octet-stream'
+      const headers = {
+        'Content-Type': contentType,
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        'X-Content-Type-Options': 'nosniff'
+      }
+      if (contentType === 'image/svg+xml') {
+        headers['Content-Security-Policy'] = "default-src 'none'; sandbox"
+      }
+      return new Response(res.data, { status: 200, headers })
+    }
+
     // 1. 公开接口：提交预约申请
     if (pathname === '/api/appointments' && method === 'POST') {
       const body = await req.json().catch(() => null)
@@ -218,7 +313,135 @@ export default async (req, context) => {
         return jsonResp(401, { ok: false, error: '未登录或登录已过期，请重新登录。' })
       }
 
-      // 5. 获取预约列表 + 统计
+      // ===== CMS 内容管理接口 =====
+      if (pathname === '/api/admin/cms/content' && method === 'GET') {
+        const content = await readCmsContent()
+        return jsonResp(200, { ok: true, ...content })
+      }
+
+      if (pathname === '/api/admin/cms/content' && method === 'PUT') {
+        const body = await req.json().catch(() => null)
+        if (!body || typeof body !== 'object') {
+          return jsonResp(400, { ok: false, error: '请求格式错误（需为 JSON）。' })
+        }
+        const current = await readCmsContent()
+        const mode = body.mode === 'replace' ? 'replace' : 'merge'
+
+        let nextOverrides = mode === 'replace' ? {} : { ...current.overrides }
+        if (body.overrides && typeof body.overrides === 'object') {
+          for (const [k, v] of Object.entries(body.overrides)) {
+            if (typeof k !== 'string' || k.length > 160) continue
+            if (v === null || v === undefined) delete nextOverrides[k]
+            else if (typeof v === 'string') nextOverrides[k] = v.slice(0, 10000)
+          }
+        }
+        nextOverrides = sanitizeOverrides(nextOverrides)
+
+        let nextCollections = mode === 'replace' ? {} : { ...current.collections }
+        if (body.collections && typeof body.collections === 'object') {
+          for (const [k, v] of Object.entries(body.collections)) {
+            if (v === null) delete nextCollections[k]
+            else if (Array.isArray(v)) nextCollections[k] = v.slice(0, 80)
+          }
+        }
+        nextCollections = sanitizeCollections(nextCollections)
+
+        const next = {
+          version: (current.version || 0) + 1,
+          updatedAt: new Date().toISOString(),
+          overrides: nextOverrides,
+          collections: nextCollections
+        }
+        await writeCmsContent(next)
+        return jsonResp(200, { ok: true, ...next })
+      }
+
+      if (pathname === '/api/admin/cms/reset' && method === 'POST') {
+        const body = await req.json().catch(() => ({}))
+        const current = await readCmsContent()
+        const prefixes = Array.isArray(body.prefixes) ? body.prefixes.filter((x) => typeof x === 'string') : null
+        const dropCollections = Array.isArray(body.collections) ? body.collections : null
+
+        let nextOverrides = {}
+        let nextCollections = {}
+        if (prefixes && prefixes.length) {
+          nextOverrides = { ...current.overrides }
+          for (const k of Object.keys(nextOverrides)) {
+            if (prefixes.some((p) => k.startsWith(p))) delete nextOverrides[k]
+          }
+          nextCollections = { ...current.collections }
+          if (dropCollections) {
+            for (const c of dropCollections) delete nextCollections[c]
+          }
+        }
+
+        const next = {
+          version: (current.version || 0) + 1,
+          updatedAt: new Date().toISOString(),
+          overrides: nextOverrides,
+          collections: nextCollections
+        }
+        await writeCmsContent(next)
+        return jsonResp(200, { ok: true, ...next })
+      }
+
+      // ===== 媒体素材管理接口 =====
+      if (pathname === '/api/admin/cms/media' && method === 'GET') {
+        const items = await readMediaIndex()
+        return jsonResp(200, { ok: true, items })
+      }
+
+      if (pathname === '/api/admin/cms/media' && method === 'POST') {
+        const body = await req.json().catch(() => null)
+        if (!body || typeof body !== 'object') {
+          return jsonResp(400, { ok: false, error: '请求格式错误。' })
+        }
+        const contentType = cleanStr(body.contentType, 60).toLowerCase()
+        const ext = ALLOWED_IMAGE_TYPES[contentType]
+        if (!ext) {
+          return jsonResp(400, { ok: false, error: '仅支持 JPG、PNG、WebP、GIF 或 SVG 格式图片。' })
+        }
+        const rawB64 = typeof body.dataBase64 === 'string' ? body.dataBase64.replace(/^data:[^;]+;base64,/, '') : ''
+        if (!rawB64) {
+          return jsonResp(400, { ok: false, error: '未收到图片文件内容。' })
+        }
+        const buf = Buffer.from(rawB64, 'base64')
+        if (!buf.length || buf.length > MAX_IMAGE_BYTES) {
+          return jsonResp(413, { ok: false, error: '图片体积超过 4MB 限制，请压缩后再上传。' })
+        }
+        const id = makeMediaId(ext)
+        const store = getStore(STORE_NAME)
+        await store.set(`${CMS_MEDIA_PREFIX}${id}`, buf, { metadata: { contentType } })
+        const item = {
+          id,
+          url: `/api/media/${id}`,
+          filename: cleanStr(body.filename, 120) || id,
+          contentType,
+          size: buf.length,
+          createdAt: new Date().toISOString()
+        }
+        const list = await readMediaIndex()
+        list.unshift(item)
+        await writeMediaIndex(list)
+        return jsonResp(201, { ok: true, item })
+      }
+
+      const mediaDelMatch = pathname.match(/^\/api\/admin\/cms\/media\/([a-zA-Z0-9_.-]+)$/)
+      if (mediaDelMatch && method === 'DELETE') {
+        const id = mediaDelMatch[1]
+        const list = await readMediaIndex()
+        const idx = list.findIndex((x) => x.id === id)
+        if (idx === -1) {
+          return jsonResp(404, { ok: false, error: '未找到该媒体文件。' })
+        }
+        list.splice(idx, 1)
+        await writeMediaIndex(list)
+        const store = getStore(STORE_NAME)
+        await store.delete(`${CMS_MEDIA_PREFIX}${id}`)
+        return jsonResp(200, { ok: true, id })
+      }
+
+      // ===== 预约管理接口 =====
       if (pathname === '/api/admin/appointments' && method === 'GET') {
         const all = await readRecords()
         const stats = computeStats(all)
@@ -242,7 +465,6 @@ export default async (req, context) => {
         return jsonResp(200, { ok: true, stats, items })
       }
 
-      // 6. 导出 CSV
       if (pathname === '/api/admin/appointments/export.csv' && method === 'GET') {
         const all = await readRecords()
         const status = url.searchParams.get('status') || ''
@@ -271,7 +493,6 @@ export default async (req, context) => {
         })
       }
 
-      // 7. 单条记录更新 / 删除
       const match = pathname.match(/^\/api\/admin\/appointments\/([^/]+)$/)
       if (match) {
         const id = decodeURIComponent(match[1])
@@ -308,11 +529,11 @@ export default async (req, context) => {
 
     return jsonResp(404, { ok: false, error: '接口不存在。' })
   } catch (err) {
-    console.error('[netlify/appointments]', err)
+    console.error('[netlify/api]', err)
     return jsonResp(500, { ok: false, error: '服务器内部错误，请稍后重试。' })
   }
 }
 
 export const config = {
-  path: ['/api/appointments', '/api/admin/*']
+  path: ['/api/appointments', '/api/admin/*', '/api/cms/*', '/api/media/*']
 }

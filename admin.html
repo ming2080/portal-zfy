@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#165dff" />
-  <title>预约申请管理后台 | 福建中福云信息科技有限公司</title>
+  <title>官网内容与预约管理中心 | 福建中福云信息科技有限公司</title>
   <link rel="icon" href="/favicon.png" type="image/png" />
   <link rel="stylesheet" href="/src/styles/main.css" />
   <link rel="stylesheet" href="/src/styles/admin.css" />
@@ -17,8 +17,8 @@
       <div class="auth-brand">
         <img class="brand-logo" src="/images/logo.png" alt="中福云" />
         <div>
-          <h1>预约申请管理后台</h1>
-          <p>福建中福云信息科技有限公司 · 线索与演示预约查看</p>
+          <h1>官网内容与预约管理中心</h1>
+          <p>福建中福云信息科技有限公司 · 栏目编辑、配图维护与预约跟进</p>
         </div>
       </div>
 
@@ -28,12 +28,12 @@
           <input id="adminPwd" name="password" type="password" placeholder="请输入后台管理密码" autocomplete="current-password" required />
         </div>
         <div class="auth-err" id="loginErr"></div>
-        <button class="btn btn-primary" type="submit" style="width:100%">登录后台</button>
+        <button class="btn btn-primary" type="submit" style="width:100%">登录管理中心</button>
       </form>
 
       <div class="auth-foot">
         <a href="/index.html">← 返回官网首页</a>
-        <span>可通过环境变量 <code>ADMIN_PASSWORD</code> 自定义密码</span>
+        <span>可通过环境变量 <code>ADMIN_PASSWORD</code> 自定义管理密码</span>
       </div>
     </div>
   </section>
@@ -47,22 +47,120 @@
             <img class="brand-logo" src="/images/logo.png" alt="中福云" />
           </a>
           <span class="ab-sep"></span>
-          <div>
-            <strong>预约申请管理后台</strong>
-            <small>实时查看客户演示预约、跟进状态与导出台账</small>
+          <div class="ab-title">
+            <strong>官网管理中心</strong>
+            <small id="cmsVersionMeta">实时维护各栏目文案、配图与预约线索</small>
           </div>
         </div>
+
+        <nav class="ab-tabs" id="mainNavTabs" role="tablist" aria-label="后台功能切换">
+          <button type="button" class="is-active" data-tab="cms" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            <span>官网内容管理</span>
+            <em class="tab-dot" id="cmsDirtyDot" hidden></em>
+          </button>
+          <button type="button" data-tab="media" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            <span>媒体素材库</span>
+          </button>
+          <button type="button" data-tab="appointments" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="m9 15 2 2 4-4"/></svg>
+            <span>预约申请管理</span>
+            <em class="tab-badge" id="navPendingBadge" hidden>0</em>
+          </button>
+        </nav>
+
         <div class="ab-actions">
-          <a class="btn btn-outline btn-sm" href="/contact.html" target="_blank" rel="noopener">前台预约页 ↗</a>
-          <button class="btn btn-outline btn-sm" type="button" id="exportBtn">导出 CSV</button>
-          <button class="btn btn-outline btn-sm" type="button" id="refreshBtn">刷新数据</button>
-          <button class="btn btn-sm ab-logout" type="button" id="logoutBtn">退出登录</button>
+          <a class="btn btn-outline btn-sm" href="/index.html" target="_blank" rel="noopener">查看官网 ↗</a>
+          <button class="btn btn-sm ab-logout" type="button" id="logoutBtn">退出</button>
         </div>
       </div>
     </header>
 
-    <main class="container admin-main">
-      <!-- KPI 统计 -->
+    <!-- =====================================================
+         工作区 1：官网内容管理系统（CMS）
+         ===================================================== -->
+    <main class="container cms-main" id="viewCms">
+      <div class="cms-shell">
+        <!-- 左侧栏目树 -->
+        <aside class="cms-sidebar card">
+          <div class="cms-side-search">
+            <input type="search" id="cmsPageSearch" placeholder="搜索栏目或模块..." />
+          </div>
+          <div class="cms-side-nav" id="cmsPageList"></div>
+          <div class="cms-side-foot">
+            <div class="cms-backup-row">
+              <button type="button" class="op-btn" id="cmsExportJsonBtn">导出配置</button>
+              <button type="button" class="op-btn" id="cmsImportJsonBtn">导入配置</button>
+              <input type="file" id="cmsImportFile" accept="application/json" hidden />
+            </div>
+            <button type="button" class="op-btn is-del" id="cmsResetAllBtn" style="width:100%">恢复全站出厂默认</button>
+          </div>
+        </aside>
+
+        <!-- 右侧模块编辑工作区 -->
+        <section class="cms-workspace">
+          <div class="cms-topbar card">
+            <div class="cms-tb-info">
+              <div class="cms-tb-title-row">
+                <h2 id="cmsCurTitle">全局品牌与联系信息</h2>
+                <span class="cms-status-pill" id="cmsStatusPill">已同步线上</span>
+              </div>
+              <p id="cmsCurDesc"></p>
+            </div>
+            <div class="cms-tb-actions">
+              <a class="btn btn-outline btn-sm" id="cmsPreviewLink" href="/index.html" target="_blank" rel="noopener">预览本页 ↗</a>
+              <button type="button" class="btn btn-outline btn-sm" id="cmsResetPageBtn">恢复本页默认</button>
+              <button type="button" class="btn btn-primary btn-sm" id="cmsSaveBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+                <span>保存并发布</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="cmsEditorBody" class="cms-editor-body"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- =====================================================
+         工作区 2：媒体素材库
+         ===================================================== -->
+    <main class="container admin-main" id="viewMedia" hidden>
+      <section class="card media-hero-bar">
+        <div>
+          <h2>官网媒体素材库</h2>
+          <p>支持直接拖拽或上传 JPG / PNG / WebP / GIF / SVG 图片（单张 ≤ 4MB，大图自动高清压缩），上传后可在任意栏目一键替换配图。</p>
+        </div>
+        <div class="media-bar-actions">
+          <label class="btn btn-primary btn-sm" style="cursor:pointer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg>
+            <span>上传新图片</span>
+            <input type="file" id="mediaUploadInput" accept="image/*" multiple hidden />
+          </label>
+          <button type="button" class="btn btn-outline btn-sm" id="mediaRefreshBtn">刷新列表</button>
+        </div>
+      </section>
+
+      <section class="card media-panel">
+        <div class="media-tabs-row">
+          <div class="status-pills" id="mediaLibTabs">
+            <button type="button" class="is-active" data-lib="uploaded">我上传的素材 (<span id="uploadedCount">0</span>)</button>
+            <button type="button" data-lib="builtin">官网内置精选图库 (<span id="builtinCount">0</span>)</button>
+          </div>
+          <input type="search" id="mediaSearchInput" class="media-search" placeholder="搜索图片名称或分类..." />
+        </div>
+        <div id="mediaDropZone" class="media-dropzone">
+          <span>将本地图片拖拽到此处，或点击右上角「上传新图片」立即入库</span>
+        </div>
+        <div id="mediaGrid" class="media-grid"></div>
+      </section>
+    </main>
+
+    <!-- =====================================================
+         工作区 3：预约申请管理（保留完整原有功能）
+         ===================================================== -->
+    <main class="container admin-main" id="viewAppointments" hidden>
       <section class="admin-kpis" aria-label="预约统计">
         <div class="card kpi-box">
           <span>累计预约申请</span>
@@ -82,7 +180,6 @@
         </div>
       </section>
 
-      <!-- 筛选与搜索栏 -->
       <section class="card admin-toolbar">
         <div class="status-pills" id="statusPills" role="tablist">
           <button class="is-active" data-status="all" type="button">全部</button>
@@ -101,10 +198,11 @@
             <option value="人才应聘咨询">人才应聘咨询</option>
           </select>
           <input id="searchInput" type="search" placeholder="搜索编号、姓名、手机、单位或需求..." />
+          <button class="btn btn-outline btn-sm" type="button" id="exportBtn">导出 CSV</button>
+          <button class="btn btn-outline btn-sm" type="button" id="refreshBtn">刷新</button>
         </div>
       </section>
 
-      <!-- 预约记录表格 -->
       <section class="card admin-table-card">
         <div class="table-meta">
           <span id="resultCount">共 0 条记录</span>
@@ -135,7 +233,7 @@
     </main>
   </div>
 
-  <!-- 详情与跟进弹窗 -->
+  <!-- 弹窗 1：预约详情与跟进 -->
   <div class="modal" id="detailModal" aria-hidden="true">
     <div class="dialog admin-dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
       <button class="close-btn" type="button" id="closeModalBtn" aria-label="关闭">
@@ -182,6 +280,47 @@
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- 弹窗 2：统一媒体选择器 -->
+  <div class="modal" id="mediaPickerModal" aria-hidden="true">
+    <div class="dialog picker-dialog" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+      <button class="close-btn" type="button" id="closePickerBtn" aria-label="关闭">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="dlg-head">
+        <h3 id="pickerTitle">选择或上传配图</h3>
+        <p>可从已上传素材、官网内置精选图库挑选，或直接上传本地新图片。</p>
+      </div>
+      <div class="picker-bar">
+        <div class="status-pills" id="pickerTabs">
+          <button type="button" class="is-active" data-lib="builtin">官网内置图库</button>
+          <button type="button" data-lib="uploaded">已上传素材</button>
+        </div>
+        <div class="picker-bar-right">
+          <input type="search" id="pickerSearch" placeholder="按名称/分类筛选..." />
+          <label class="btn btn-primary btn-sm" style="cursor:pointer">
+            <span>本地上传</span>
+            <input type="file" id="pickerUploadInput" accept="image/*" hidden />
+          </label>
+        </div>
+      </div>
+      <div class="picker-grid" id="pickerGrid"></div>
+    </div>
+  </div>
+
+  <!-- 弹窗 3：富内容编辑弹窗（案例 / 新闻增删改） -->
+  <div class="modal" id="itemEditorModal" aria-hidden="true">
+    <div class="dialog item-dialog" role="dialog" aria-modal="true" aria-labelledby="itemDlgTitle">
+      <button class="close-btn" type="button" id="closeItemDlgBtn" aria-label="关闭">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="dlg-head">
+        <h3 id="itemDlgTitle">编辑内容项</h3>
+        <p id="itemDlgSub">修改完成后点击确认，并点击顶部「保存并发布」同步到官网前台。</p>
+      </div>
+      <form id="itemEditorForm" class="item-form"></form>
     </div>
   </div>
 

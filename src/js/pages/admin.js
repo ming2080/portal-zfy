@@ -1,3 +1,5 @@
+import { createCmsController } from './admin-cms.js'
+
 const STATUS_MAP = {
   pending: { label: '待跟进', cls: 'st-pending' },
   contacted: { label: '已联系', cls: 'st-contacted' },
@@ -10,6 +12,12 @@ const appView = document.getElementById('appView')
 const loginForm = document.getElementById('loginForm')
 const loginErr = document.getElementById('loginErr')
 const adminPwd = document.getElementById('adminPwd')
+
+const mainNavTabs = document.getElementById('mainNavTabs')
+const viewCms = document.getElementById('viewCms')
+const viewMedia = document.getElementById('viewMedia')
+const viewAppointments = document.getElementById('viewAppointments')
+const navPendingBadge = document.getElementById('navPendingBadge')
 
 const statTotal = document.getElementById('statTotal')
 const statToday = document.getElementById('statToday')
@@ -39,6 +47,7 @@ const updateForm = document.getElementById('updateForm')
 const toastEl = document.getElementById('toast')
 
 const state = {
+  tab: 'cms',
   status: 'all',
   type: 'all',
   q: '',
@@ -67,7 +76,7 @@ function showToast(msg) {
   toastEl.textContent = msg
   toastEl.classList.add('is-show')
   clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 2400)
+  toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 2600)
 }
 
 function showAuth() {
@@ -81,13 +90,50 @@ function showApp() {
   appView.hidden = false
 }
 
+const cmsCtrl = createCmsController({
+  showToast,
+  onAuthExpired: () => {
+    showAuth()
+    showToast('登录已过期，请重新登录')
+  }
+})
+
+function switchMainTab(tab) {
+  state.tab = tab
+  viewCms.hidden = tab !== 'cms'
+  viewMedia.hidden = tab !== 'media'
+  viewAppointments.hidden = tab !== 'appointments'
+  mainNavTabs?.querySelectorAll('button[data-tab]').forEach((b) => {
+    const active = b.dataset.tab === tab
+    b.classList.toggle('is-active', active)
+    b.setAttribute('aria-selected', String(active))
+  })
+  window.scrollTo({ top: 0 })
+}
+
+mainNavTabs?.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-tab]')
+  if (!btn) return
+  switchMainTab(btn.dataset.tab)
+})
+
+async function bootApp() {
+  showApp()
+  const hashTab = window.location.hash.replace('#', '')
+  if (hashTab === 'appointments' || hashTab === 'media' || hashTab === 'cms') {
+    switchMainTab(hashTab)
+  } else {
+    switchMainTab('cms')
+  }
+  await Promise.all([cmsCtrl.loadAll(), loadList()])
+}
+
 async function checkAuth() {
   try {
     const res = await fetch('/api/admin/me', { credentials: 'same-origin' })
     const data = await res.json()
     if (data.authenticated) {
-      showApp()
-      await loadList()
+      await bootApp()
     } else {
       showAuth()
     }
@@ -121,6 +167,12 @@ async function loadList() {
   statToday.textContent = st.today ?? 0
   statPending.textContent = st.pending ?? 0
   statHandled.textContent = (st.contacted ?? 0) + (st.completed ?? 0)
+
+  if (navPendingBadge) {
+    const p = st.pending ?? 0
+    navPendingBadge.textContent = String(p)
+    navPendingBadge.hidden = p <= 0
+  }
 
   resultCount.textContent = `当前筛选共 ${state.items.length} 条记录`
   lastSync.textContent = `更新于 ${fmtTime(new Date().toISOString())}`
@@ -244,9 +296,8 @@ loginForm?.addEventListener('submit', async (e) => {
       return
     }
     adminPwd.value = ''
-    showApp()
-    await loadList()
-    showToast('欢迎回来，已进入预约管理后台')
+    await bootApp()
+    showToast('欢迎回来，已进入官网管理中心')
   } catch {
     loginErr.textContent = '无法连接到后端服务，请确认服务已启动。'
   } finally {
@@ -256,6 +307,7 @@ loginForm?.addEventListener('submit', async (e) => {
 
 /* 退出 */
 document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+  if (cmsCtrl.hasUnsavedChanges() && !confirm('您还有未保存的官网内容修改，确定退出登录吗？')) return
   await fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' })
   showAuth()
   showToast('已安全退出登录')
@@ -264,7 +316,7 @@ document.getElementById('logoutBtn')?.addEventListener('click', async () => {
 /* 刷新与导出 */
 document.getElementById('refreshBtn')?.addEventListener('click', async () => {
   await loadList()
-  showToast('数据已刷新')
+  showToast('预约数据已刷新')
 })
 
 document.getElementById('exportBtn')?.addEventListener('click', () => {
@@ -354,6 +406,13 @@ updateForm?.addEventListener('submit', async (e) => {
     await loadList()
   } finally {
     saveBtn.disabled = false
+  }
+})
+
+window.addEventListener('beforeunload', (e) => {
+  if (cmsCtrl.hasUnsavedChanges()) {
+    e.preventDefault()
+    e.returnValue = ''
   }
 })
 

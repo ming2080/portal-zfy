@@ -1,3 +1,5 @@
+import { initCmsRuntime } from './cms/runtime.js'
+
 const $ = (s, r = document) => r.querySelector(s)
 const $$ = (s, r = document) => [...r.querySelectorAll(s)]
 
@@ -98,4 +100,5 @@ export function initCommon() {
   initReveals()
   initCounters()
   initFaq()
+  initCmsRuntime()
 }
