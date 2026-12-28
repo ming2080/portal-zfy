@@ -108,7 +108,7 @@ const CASE_CATS = [
 const NEWS_CATS = [
   { value: 'company', label: '企业要闻' },
   { value: 'product', label: '产品发布' },
-  { value: 'tech', label: '技术专栏' }
+  { value: 'tech', label: '行业洞察' }
 ]
 
 export function createCmsController({ showToast, onAuthExpired }) {
@@ -351,7 +351,7 @@ export function createCmsController({ showToast, onAuthExpired }) {
       <section class="card cms-sec-card">
         <div class="cms-sec-head">
           <div>
-            <h3>首屏 Banner · 四大核心竞争力轮播（共 4 屏）</h3>
+            <h3>首屏 Banner · 四大场景能力轮播（共 4 屏）</h3>
             <p>可分别编辑每屏的主副标题、导语、亮点标签、主次按钮及右侧 3D 主视觉配图。</p>
           </div>
           <button type="button" class="op-btn" data-reset-col="heroSlides">恢复 4 屏默认</button>

@@ -15,7 +15,7 @@ function esc(str) {
 }
 
 /* =========================================================
-   首页 Hero 四大核心竞争力专项轮播（支持后台 CMS 动态修改）
+   首页 Hero 四大场景能力轮播（支持后台 CMS 动态修改）
    ========================================================= */
 let heroSlides = DEFAULT_HERO_SLIDES.map((s) => ({ ...s, highlights: [...s.highlights] }))
 let activeHeroIdx = 0

@@ -13,7 +13,7 @@ function esc(str) {
     .replace(/'/g, '&#39;')
 }
 
-const CAT_LABELS = { company: '企业要闻', product: '产品发布', tech: '技术专栏' }
+const CAT_LABELS = { company: '企业要闻', product: '产品发布', tech: '行业洞察' }
 
 let articleList = DEFAULT_NEWS.map((a) => ({ ...a }))
 let currentCat = 'all'
