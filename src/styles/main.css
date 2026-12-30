@@ -2016,3 +2016,602 @@ body[data-theme="contact"] {
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .footer-grid .footer-about, .footer-grid .footer-contact { grid-column: span 2; }
 }
+
+
+/* =========================================================
+   V2 改版视觉体系 · 8 栏目导航 · 科曼德风首屏 · 全站高频咨询转化 ·
+   业务概览 9 大板块 · 品茗风智慧工地 · 立行电气风关于我们
+   ========================================================= */
+
+/* 1. 顶部 8 栏目导航优化与“联系我们”高亮转化胶囊 */
+.site-header .bar { gap: 18px; }
+.nav { gap: 2px; }
+.nav > li > a { padding: 8px 11px; font-size: 14px; white-space: nowrap; }
+body[data-page="business"] .nav > li > a[data-nav="business"] {
+  color: var(--brand); background: var(--brand-soft); font-weight: 600;
+}
+body[data-page="business"] .site-header:not(.is-scrolled) .nav > li > a[data-nav="business"] {
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--ph-accent, var(--brand));
+  box-shadow: 0 2px 10px rgba(14, 37, 75, 0.05);
+}
+.nav > li.nav-contact-li { margin-left: 6px; }
+.nav > li > a.nav-contact-btn,
+body[data-page="contact"] .site-header:not(.is-scrolled) .nav > li > a.nav-contact-btn,
+body:not([data-page="index"]) .site-header:not(.is-scrolled) .nav > li:hover > a.nav-contact-btn {
+  padding: 8px 16px; border-radius: 999px; font-weight: 600;
+  background: var(--brand-grad) !important; color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(22, 93, 255, 0.28);
+}
+.nav > li > a.nav-contact-btn:hover {
+  filter: brightness(1.06); transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(22, 93, 255, 0.36);
+}
+body[data-page="index"] .site-header:not(.is-scrolled) .nav > li > a.nav-contact-btn {
+  background: #ffffff !important; color: #0b2452 !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+}
+body[data-page="index"] .site-header:not(.is-scrolled) .nav > li > a.nav-contact-btn:hover {
+  background: #eaf2ff !important; color: var(--brand) !important;
+}
+.mobile-menu .mm-cta { margin-top: 22px; }
+.mobile-menu .mm-cta .btn { width: 100%; }
+
+/* 业务概览主题色 */
+body[data-theme="business"] {
+  --ph-bg: linear-gradient(162deg, #c6dfff 0%, #dcecff 38%, #f0f7ff 74%, #ffffff 100%);
+  --ph-glow-1: rgba(22, 93, 255, 0.16);
+  --ph-glow-2: rgba(14, 165, 233, 0.18);
+  --ph-accent: #165dff;
+}
+
+/* 2. V2 首页全景主视觉 Hero（参考科曼德 & V2 示例图风格） */
+.hero-v2 {
+  position: relative;
+  margin-top: calc(var(--header-h) * -1);
+  min-height: clamp(610px, 84vh, 780px);
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: calc(var(--header-h) + 54px) 0 0;
+  background: #06132b;
+  color: #ffffff;
+  overflow: hidden;
+}
+.hero-v2-bg {
+  position: absolute; inset: 0; pointer-events: none;
+}
+.hero-v2-bg img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center 42%;
+  transform: scale(1.015);
+  transition: transform 8s ease-out;
+}
+.hero-v2-scrim {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(5, 16, 38, 0.72) 0%, rgba(6, 19, 44, 0.24) 36%, rgba(5, 16, 38, 0.62) 74%, rgba(5, 15, 34, 0.94) 100%),
+    linear-gradient(95deg, rgba(5, 15, 36, 0.88) 0%, rgba(6, 20, 48, 0.64) 44%, rgba(6, 20, 48, 0.12) 78%, rgba(6, 20, 48, 0.24) 100%);
+}
+.hero-v2-inner {
+  position: relative; z-index: 2;
+  padding-bottom: clamp(40px, 5vw, 64px);
+}
+.hero-v2-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 6px 14px 6px 8px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(125, 211, 252, 0.32);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  font-size: 12.5px; color: #dbeafe; margin-bottom: 22px;
+}
+.hero-v2-eyebrow b {
+  padding: 2px 10px; border-radius: 999px;
+  background: linear-gradient(95deg, #165dff, #22a7ff);
+  color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+}
+.hero-v2-title {
+  font-weight: 800;
+  font-size: clamp(36px, 4.6vw, 62px);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 10px 32px rgba(3, 10, 26, 0.45);
+}
+.hero-v2-sub {
+  margin-top: 18px;
+  font-size: clamp(16px, 1.55vw, 21px);
+  font-weight: 500;
+  color: rgba(226, 238, 255, 0.92);
+  max-width: 700px;
+  line-height: 1.58;
+}
+.hero-v2-tags {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  margin-top: 22px;
+  font-size: 14px; font-weight: 600; color: #93c5fd;
+}
+.hero-v2-tags span {
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.hero-v2-tags span::before {
+  content: ''; width: 5px; height: 5px; border-radius: 50%;
+  background: #38bdf8; box-shadow: 0 0 8px #38bdf8;
+}
+.hero-v2-actions {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  margin-top: 32px;
+}
+.hero-v2-actions .btn { height: 48px; padding: 0 30px; font-size: 15px; }
+.hero-v2-actions .btn-white {
+  color: #0b2452; font-weight: 700;
+}
+.hero-v2-bar {
+  position: relative; z-index: 2;
+  border-top: 1px solid rgba(148, 197, 255, 0.2);
+  background: rgba(5, 16, 36, 0.68);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.hero-v2-bar .container {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 20px; flex-wrap: wrap; padding: 16px 0;
+  font-size: 13px; color: rgba(214, 232, 255, 0.86);
+}
+.hero-v2-bar .bar-left {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-weight: 500;
+}
+.hero-v2-bar .bar-right {
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  font: 600 13px var(--f-mono); color: #7dd3fc;
+}
+.hero-v2-bar .bar-jump {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: rgba(255, 255, 255, 0.82); font-family: var(--f-body); font-size: 12.5px;
+  transition: color 0.2s;
+}
+.hero-v2-bar .bar-jump:hover { color: #ffffff; }
+
+/* 首页顶部 8 模块快捷锚点条（紧贴 Hero 下方，兼顾下拉导览且滚动时不与主导航重叠） */
+.home-quick-nav {
+  background: #ffffff;
+  border-bottom: 1px solid var(--line);
+  position: relative; z-index: 20;
+  box-shadow: 0 6px 20px rgba(14, 37, 75, 0.035);
+}
+.home-quick-nav .container {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.hqn-links { display: flex; align-items: center; gap: 4px; }
+.hqn-links a {
+  padding: 13px 14px; font-size: 13.5px; font-weight: 600; color: var(--text-2);
+  white-space: nowrap; position: relative; transition: color 0.2s;
+}
+.hqn-links a::after {
+  content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2.5px;
+  background: var(--brand); transform: scaleX(0); transition: transform 0.24s;
+}
+.hqn-links a:hover, .hqn-links a.is-active { color: var(--brand); }
+.hqn-links a.is-active::after { transform: scaleX(1); }
+.hqn-cta {
+  flex: none; font: 600 12.5px var(--f-mono); color: var(--brand);
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+  border-radius: 999px; background: var(--bg-ice); border: 1px solid #d5e5ff;
+  white-space: nowrap;
+}
+.hqn-cta:hover { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+/* 3. 页内顾问直连转化带（产品、场景、案例、业务概览每页标配，含电话+微信二维码） */
+.consult-band {
+  padding: clamp(32px, 3.6vw, 48px) 0;
+  background: linear-gradient(180deg, #f6faff 0%, #eef5ff 100%);
+  border-top: 1px solid #e1edfc;
+  border-bottom: 1px solid #e1edfc;
+}
+.cb-card {
+  display: flex; justify-content: space-between; align-items: center; gap: 28px; flex-wrap: wrap;
+  padding: 28px 34px; border-radius: 22px;
+  background: linear-gradient(135deg, #ffffff 0%, #f7fbff 65%, #edf5ff 100%);
+  border: 1px solid #cfe1fb;
+  box-shadow: 0 18px 44px rgba(22, 93, 255, 0.08);
+}
+.cb-left { flex: 1; min-width: 280px; }
+.cb-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; color: var(--brand);
+  background: #e9f2ff; border: 1px solid #cfe2ff; margin-bottom: 10px;
+}
+.cb-left h3 { font-size: clamp(19px, 2vw, 24px); color: var(--navy); font-weight: 800; line-height: 1.3; }
+.cb-left p { margin-top: 6px; font-size: 14px; color: var(--text-2); }
+.cb-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.cb-right { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.cb-tel-box {
+  padding: 16px 22px; border-radius: 16px;
+  background: #ffffff; border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-xs);
+}
+.cb-k { display: block; font-size: 12px; color: var(--muted); }
+.cb-phone {
+  display: block; margin: 4px 0 3px;
+  font-size: 24px; font-weight: 800; color: var(--brand); letter-spacing: -0.02em;
+}
+.cb-phone:hover { color: var(--brand-hover); }
+.cb-note { display: block; font-size: 11.5px; color: var(--text-2); }
+.cb-qr-box {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 16px 10px 10px; border-radius: 16px;
+  background: #ffffff; border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-xs);
+}
+.cb-qr-frame {
+  width: 82px; height: 82px; padding: 4px; border-radius: 11px;
+  background: #ffffff; border: 1px solid var(--line); flex: none;
+}
+.cb-qr-frame img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; }
+.cb-qr-txt b { display: block; font-size: 14px; color: var(--navy); }
+.cb-qr-txt span { display: block; font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 3px; }
+
+/* 页脚微信二维码卡片 */
+.footer-qr {
+  display: inline-flex; align-items: center; gap: 12px;
+  margin-top: 6px; padding: 8px 12px 8px 8px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.footer-qr img {
+  width: 64px; height: 64px; border-radius: 8px; background: #fff; padding: 3px; flex: none;
+}
+.footer-qr b { display: block; font-size: 13px; color: #ffffff; }
+.footer-qr span { display: block; font-size: 11.5px; color: rgba(200, 220, 250, 0.78); margin-top: 2px; }
+
+/* 4. 科曼德式全站右侧高频悬浮咨询栏（替代旧单返回顶部按钮） */
+.float-dock {
+  position: fixed; right: 20px; bottom: 28px; z-index: 90;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.fd-item { position: relative; }
+.fd-btn {
+  width: 54px; height: 54px; border-radius: 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: rgba(255, 255, 255, 0.96); color: var(--navy);
+  border: 1px solid #d2e2fb;
+  box-shadow: 0 10px 26px rgba(14, 37, 75, 0.12);
+  font-size: 11px; font-weight: 600;
+  transition: all 0.22s var(--ease);
+}
+.fd-btn svg { width: 19px; height: 19px; color: var(--brand); transition: color 0.2s; }
+.fd-btn:hover {
+  background: var(--brand); color: #ffffff; border-color: var(--brand);
+  transform: translateY(-2px); box-shadow: 0 14px 30px rgba(22, 93, 255, 0.3);
+}
+.fd-btn:hover svg { color: #ffffff; }
+.fd-btn.is-primary {
+  background: var(--brand-grad); color: #ffffff; border-color: transparent;
+  box-shadow: 0 12px 28px rgba(22, 93, 255, 0.34);
+}
+.fd-btn.is-primary svg { color: #ffffff; }
+.float-dock .to-top {
+  position: static; width: 54px; height: 54px; border-radius: 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  transform: translateY(8px);
+}
+.float-dock .to-top.is-show { transform: none; }
+
+.fd-pop {
+  position: absolute; right: calc(100% + 12px); top: 50%;
+  transform: translateY(-50%) translateX(8px);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  background: #ffffff; border: 1px solid #cfe1fb; border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(14, 37, 75, 0.18);
+  transition: all 0.22s var(--ease);
+}
+.fd-pop::after {
+  content: ''; position: absolute; right: -14px; top: 0; bottom: 0; width: 14px;
+}
+.fd-item:hover .fd-pop, .fd-item:focus-within .fd-pop {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transform: translateY(-50%) translateX(0);
+}
+.fd-pop-tel { padding: 14px 18px; width: 224px; }
+.fd-pop-tel small { display: block; font-size: 11.5px; color: var(--muted); }
+.fd-pop-tel b { display: block; font-size: 20px; font-weight: 800; color: var(--brand); margin: 4px 0; }
+.fd-pop-tel span { display: block; font-size: 11.5px; color: var(--text-2); }
+.fd-pop-qr { padding: 14px; width: 176px; text-align: center; }
+.fd-pop-qr img {
+  width: 144px; height: 144px; margin: 0 auto 8px;
+  border-radius: 10px; border: 1px solid var(--line); padding: 4px; background: #fff;
+}
+.fd-pop-qr b { display: block; font-size: 13.5px; color: var(--navy); }
+.fd-pop-qr span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+/* 快速在线留言弹窗 */
+.qc-dialog { width: min(860px, 100%); overflow: hidden; }
+.qc-grid { display: grid; grid-template-columns: 0.86fr 1.14fr; }
+.qc-side {
+  padding: 34px 30px; color: #ffffff;
+  background: linear-gradient(155deg, #0b1f44 0%, #123b86 58%, #165dff 100%);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.qc-tag {
+  display: inline-block; width: fit-content; padding: 4px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.24);
+  font-size: 11.5px; font-weight: 600; color: #dbeafe;
+}
+.qc-side h3 { font-size: 24px; color: #ffffff; line-height: 1.3; }
+.qc-side p { font-size: 13.5px; color: rgba(226, 238, 255, 0.85); line-height: 1.65; }
+.qc-tel {
+  margin-top: 4px; padding: 14px 16px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.qc-tel span { display: block; font-size: 11.5px; color: rgba(219, 234, 254, 0.8); }
+.qc-tel a { display: block; font-size: 22px; font-weight: 800; color: #ffffff; margin-top: 3px; }
+.qc-qr {
+  margin-top: auto; display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.qc-qr img { width: 72px; height: 72px; border-radius: 8px; background: #fff; padding: 3px; flex: none; }
+.qc-qr b { display: block; font-size: 13.5px; color: #fff; }
+.qc-qr span { display: block; font-size: 11.5px; color: rgba(219, 234, 254, 0.8); margin-top: 2px; }
+.qc-form-wrap { padding: 32px 30px; background: #ffffff; }
+.qc-form-wrap form { display: grid; gap: 12px; }
+.qc-err { min-height: 18px; font-size: 12.5px; color: var(--red); }
+.qc-done { display: none; text-align: center; padding: 44px 14px; }
+.qc-done h4 { font-size: 21px; color: var(--navy); margin-bottom: 8px; }
+.qc-done p { font-size: 14px; color: var(--text-2); margin-bottom: 20px; line-height: 1.65; }
+.qc-form-wrap.is-done form { display: none; }
+.qc-form-wrap.is-done .qc-done { display: block; }
+
+/* 5. 业务概览 · 9 大核心板块矩阵 + 软硬技术底座 */
+.biz9-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+}
+.biz9-card {
+  padding: 24px 24px 22px; display: flex; flex-direction: column; gap: 10px;
+  position: relative; overflow: hidden;
+}
+.biz9-card .b9-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.biz9-card .ic { margin-bottom: 0; }
+.biz9-card .b9-num {
+  font: 700 12px var(--f-mono); color: var(--brand);
+  padding: 3px 9px; border-radius: 999px; background: var(--bg-ice);
+}
+.biz9-card h3 { font-size: 18.5px; font-weight: 700; color: var(--navy); margin-top: 4px; }
+.biz9-card p { font-size: 13.8px; color: var(--text-2); line-height: 1.62; }
+.biz9-card .b9-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; }
+.biz9-card .b9-tags span {
+  font-size: 11.5px; font-weight: 600; color: var(--navy-2);
+  padding: 3px 9px; border-radius: 6px; background: var(--bg-soft); border: 1px solid var(--line);
+}
+.biz9-card .b9-link {
+  margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--brand);
+  display: inline-flex; align-items: center; gap: 4px;
+}
+
+/* 硬件去 LOGO 分类筛选 + 卡片 */
+.hw-group-note {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 999px;
+  background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857;
+  font-size: 12.5px; font-weight: 600; margin-bottom: 18px;
+}
+.hw-card.is-hidden { display: none; }
+
+/* 6. 产品中心 · 三大核心产品总览卡 */
+.prod-trio {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px;
+}
+.prod-card-lg { overflow: hidden; display: flex; flex-direction: column; }
+.prod-card-lg .thumb {
+  position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #eaf3ff;
+}
+.prod-card-lg .thumb img {
+  width: 100%; height: 100%; object-fit: cover; transition: transform 0.55s var(--ease);
+}
+.prod-card-lg:hover .thumb img { transform: scale(1.04); }
+.prod-card-lg .thumb .tag { position: absolute; left: 14px; top: 14px; z-index: 2; }
+.prod-card-lg .body {
+  padding: 24px; display: flex; flex-direction: column; gap: 10px; flex: 1;
+}
+.prod-card-lg h3 { font-size: 20px; color: var(--navy); font-weight: 700; }
+.prod-card-lg p { font-size: 13.8px; color: var(--text-2); line-height: 1.65; }
+.prod-card-lg .pc-list {
+  display: grid; gap: 6px; margin-top: 4px;
+}
+.prod-card-lg .pc-list li {
+  font-size: 13px; color: var(--text-2); padding-left: 16px; position: relative;
+}
+.prod-card-lg .pc-list li::before {
+  content: '✓'; position: absolute; left: 0; color: var(--brand); font-weight: 700;
+}
+.prod-card-lg .pc-foot {
+  margin-top: auto; padding-top: 14px; border-top: 1px dashed var(--line-strong);
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+}
+
+/* 7. 品茗风格智慧工地 · 三大核心价值 + 八大应用场景功能交互 */
+.pm-values {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 24px 0 26px;
+}
+.pm-val-card {
+  padding: 20px 22px; border-radius: 16px;
+  background: #ffffff; border: 1px solid var(--line);
+  box-shadow: var(--shadow-xs);
+}
+.pm-val-card b { display: block; font-size: 16px; color: var(--navy); margin-bottom: 4px; }
+.pm-val-card em {
+  display: block; font-style: normal; font-size: 12.5px; font-weight: 600;
+  color: var(--brand); margin-bottom: 8px;
+}
+.pm-val-card p { font-size: 13px; color: var(--text-2); line-height: 1.6; }
+
+.pm-fn-box {
+  background: #ffffff; border: 1px solid var(--line); border-radius: 20px;
+  padding: 22px; box-shadow: var(--shadow-xs);
+}
+.pm-fn-tabs {
+  display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-bottom: 18px;
+}
+.pm-fn-tabs button {
+  padding: 10px 8px; border-radius: 11px; border: 1px solid var(--line);
+  background: var(--bg-soft); color: var(--text-2);
+  font-size: 13px; font-weight: 600; text-align: center;
+  transition: all 0.2s;
+}
+.pm-fn-tabs button:hover { border-color: #b7d2ff; color: var(--brand); }
+.pm-fn-tabs button.is-active {
+  background: var(--brand-grad); color: #ffffff; border-color: transparent;
+  box-shadow: 0 8px 18px rgba(22, 93, 255, 0.24);
+}
+.pm-fn-pane {
+  display: none; grid-template-columns: 1.15fr 0.85fr; gap: 24px; align-items: center;
+  padding: 16px 18px; border-radius: 14px; background: var(--bg-soft); border: 1px solid var(--line);
+}
+.pm-fn-pane.is-active { display: grid; }
+.pm-fn-pane h4 { font-size: 18px; color: var(--navy); margin-bottom: 8px; }
+.pm-fn-pane p { font-size: 14px; color: var(--text-2); line-height: 1.7; }
+.pm-fn-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.pm-fn-kpis div {
+  padding: 14px 16px; border-radius: 12px; background: #ffffff; border: 1px solid var(--line);
+}
+.pm-fn-kpis b { display: block; font: 700 20px var(--f-mono); color: var(--brand); }
+.pm-fn-kpis span { font-size: 12px; color: var(--muted); }
+
+/* 8. 双旗舰量化标杆案例（东南船厂 + 南平鹿场） */
+.flagship-cases {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 28px;
+}
+.fc-card {
+  overflow: hidden; display: flex; flex-direction: column; cursor: pointer;
+}
+.fc-card .fc-thumb {
+  position: relative; aspect-ratio: 16 / 9.4; overflow: hidden; background: #eaf3ff;
+}
+.fc-card .fc-thumb img {
+  width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease);
+}
+.fc-card:hover .fc-thumb img { transform: scale(1.04); }
+.fc-card .fc-thumb .chips { position: absolute; left: 16px; top: 16px; z-index: 2; }
+.fc-card .fc-body {
+  padding: 26px 28px 28px; display: flex; flex-direction: column; gap: 12px; flex: 1;
+}
+.fc-card h3 { font-size: 21px; color: var(--navy); line-height: 1.32; font-weight: 800; }
+.fc-card p { font-size: 14px; color: var(--text-2); line-height: 1.66; }
+.fc-kpis {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  margin-top: auto; padding-top: 14px; border-top: 1px dashed var(--line-strong);
+}
+.fc-kpis div {
+  padding: 10px 12px; border-radius: 12px; background: var(--bg-soft); border: 1px solid var(--line);
+}
+.fc-kpis b { display: block; font: 700 20px/1.15 var(--f-mono); color: var(--brand); }
+.fc-kpis b.is-green { color: var(--green); }
+.fc-kpis span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+.fc-foot {
+  display: flex; justify-content: space-between; align-items: center; padding-top: 4px;
+  font-size: 13.5px; font-weight: 600; color: var(--brand);
+}
+
+/* 9. 立行电气风格 · 关于中福云模块（企业精神 + 目标/愿景/使命/价值 + 回顾/当下/未来 + 6 条文化故事） */
+.ns-spirit {
+  padding: 30px 36px; border-radius: 22px; margin-bottom: 28px;
+  background: linear-gradient(125deg, #0b1f44 0%, #143f91 56%, #1d6fff 100%);
+  color: #ffffff;
+  display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
+}
+.ns-spirit small {
+  display: block; font: 600 12px var(--f-mono); letter-spacing: 0.12em;
+  color: #93c5fd; margin-bottom: 6px;
+}
+.ns-spirit h3 { font-size: clamp(22px, 2.4vw, 30px); font-weight: 800; color: #ffffff; }
+.ns-spirit p { font-size: 14.5px; color: rgba(226, 238, 255, 0.88); max-width: 520px; margin-top: 6px; }
+
+.ns-pillars {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px;
+}
+.ns-pillar {
+  padding: 26px 24px; position: relative; overflow: hidden;
+}
+.ns-pillar::before {
+  content: ''; position: absolute; left: 0; top: 0; right: 0; height: 3px;
+  background: var(--brand-grad);
+}
+.ns-pillar .np-en {
+  font: 700 11.5px var(--f-mono); color: var(--brand); letter-spacing: 0.1em;
+}
+.ns-pillar h4 { font-size: 22px; font-weight: 800; color: var(--navy); margin: 6px 0 8px; }
+.ns-pillar p { font-size: 13.8px; color: var(--text-2); line-height: 1.66; }
+
+.ns-culture-tabs {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;
+}
+.ns-culture-tabs button {
+  padding: 10px 22px; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: #ffffff; font-size: 14.5px; font-weight: 700; color: var(--text-2);
+  transition: all 0.2s;
+}
+.ns-culture-tabs button.is-active {
+  background: var(--brand-grad); color: #ffffff; border-color: transparent;
+  box-shadow: 0 8px 20px rgba(22, 93, 255, 0.25);
+}
+.ns-culture-panel {
+  padding: 28px 32px; border-radius: 20px;
+  background: #ffffff; border: 1px solid var(--line); box-shadow: var(--shadow-xs);
+}
+.ns-culture-pane { display: none; }
+.ns-culture-pane.is-active { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: center; }
+.ns-culture-pane h4 { font-size: 22px; color: var(--navy); margin-bottom: 10px; }
+.ns-culture-pane p { font-size: 14.8px; color: var(--text-2); line-height: 1.8; margin-bottom: 10px; }
+.ns-culture-pane img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 14px; }
+
+.ns-stories {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px;
+}
+.ns-story {
+  padding: 20px 22px; border-radius: 16px; background: #ffffff; border: 1px solid var(--line);
+  transition: all 0.22s;
+}
+.ns-story:hover { border-color: #b7d2ff; box-shadow: var(--shadow-sm); transform: translateY(-2px); }
+.ns-story span {
+  display: inline-block; font: 700 11.5px var(--f-mono); color: var(--brand);
+  padding: 2px 9px; border-radius: 999px; background: var(--bg-ice); margin-bottom: 8px;
+}
+.ns-story b { display: block; font-size: 15.5px; color: var(--navy); margin-bottom: 4px; }
+.ns-story p { font-size: 13px; color: var(--text-2); line-height: 1.58; }
+
+/* 联系我们页 · 微信二维码直连卡 */
+.ci-qr-card {
+  padding: 18px 20px; display: flex; align-items: center; gap: 16px;
+}
+.ci-qr-card img {
+  width: 96px; height: 96px; border-radius: 10px; border: 1px solid var(--line);
+  padding: 4px; background: #ffffff; flex: none;
+}
+.ci-qr-card h4 { font-size: 16px; color: var(--navy); margin-bottom: 4px; }
+.ci-qr-card p { font-size: 13px; color: var(--text-2); line-height: 1.55; }
+
+/* 响应式适配 V2 新增模块 */
+@media (max-width: 1180px) {
+  .nav > li > a { padding: 8px 8px; font-size: 13.5px; }
+  .brand .brand-sub { display: none; }
+}
+@media (max-width: 1080px) {
+  .biz9-grid, .prod-trio, .ns-stories { grid-template-columns: 1fr 1fr; }
+  .ns-pillars { grid-template-columns: 1fr 1fr; }
+  .pm-fn-tabs { grid-template-columns: repeat(4, 1fr); }
+  .flagship-cases { grid-template-columns: 1fr; }
+  .qc-grid, .ns-culture-pane.is-active, .pm-fn-pane.is-active { grid-template-columns: 1fr; }
+}
+@media (max-width: 960px) {
+  .home-quick-nav { display: none; }
+  .pm-values { grid-template-columns: 1fr; }
+  .float-dock { right: 12px; bottom: 16px; }
+  .fd-btn, .float-dock .to-top { width: 46px; height: 46px; border-radius: 13px; font-size: 10px; }
+  .fd-pop { display: none; }
+}
+@media (max-width: 640px) {
+  .biz9-grid, .prod-trio, .ns-pillars, .ns-stories { grid-template-columns: 1fr; }
+  .pm-fn-tabs { grid-template-columns: repeat(2, 1fr); }
+  .cb-card { padding: 22px 18px; }
+  .fc-kpis { grid-template-columns: 1fr; }
+  .hero-v2 { min-height: 540px; }
+}

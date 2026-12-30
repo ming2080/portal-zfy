@@ -21,7 +21,7 @@ const gridEl = document.getElementById('caseGrid')
 const modal = document.getElementById('caseModal')
 
 function applyCategoryFilter() {
-  const cards = [...document.querySelectorAll('[data-case]')]
+  const cards = [...document.querySelectorAll('#caseGrid [data-case]')]
   cards.forEach((c) => {
     c.style.display = currentCat === 'all' || c.dataset.cat === currentCat ? '' : 'none'
   })
@@ -32,14 +32,16 @@ function updateFilterCounts() {
   const counts = {
     all: caseList.length,
     shipyard: caseList.filter((c) => c.cat === 'shipyard').length,
-    gov: caseList.filter((c) => c.cat === 'gov').length,
-    industry: caseList.filter((c) => c.cat === 'industry').length
+    farm: caseList.filter((c) => c.cat === 'farm').length,
+    construction: caseList.filter((c) => c.cat === 'construction').length,
+    gov: caseList.filter((c) => c.cat === 'gov').length
   }
   const labels = {
     all: '全部案例',
-    shipyard: '智慧造船厂',
-    gov: '智慧水利 / 校园 / 能源',
-    industry: '工地 / 化工 / 牧场'
+    shipyard: '智慧船厂',
+    farm: '智慧养殖场',
+    construction: '智慧工地',
+    gov: '孪生水利 / 校园 / 能源'
   }
   filterEl.querySelectorAll('button[data-cat]').forEach((btn) => {
     const cat = btn.dataset.cat
@@ -51,33 +53,36 @@ function renderDynamicCases(items) {
   if (!gridEl || !Array.isArray(items) || !items.length) return
   caseList = items
 
-  // 更新或渲染旗舰大案例（取第一个 featured，若无则取第一条）
-  const feat = items.find((x) => x.featured) || items[0]
-  const rest = items.filter((x) => x.id !== feat.id)
+  // 双旗舰优先：取前两条 featured（若不足两条则按顺序补齐）
+  const feats = items.filter((x) => x.featured).slice(0, 2)
+  const featIds = new Set(feats.map((x) => x.id))
+  const rest = items.filter((x) => !featIds.has(x.id))
 
-  const featEl = document.querySelector('article.case-feature[data-case]')
-  if (featEl && feat) {
-    featEl.dataset.cat = feat.cat || 'shipyard'
-    featEl.dataset.case = feat.id
+  const flagshipCards = [...document.querySelectorAll('.flagship-cases .fc-card')]
+  flagshipCards.forEach((el, idx) => {
+    const feat = feats[idx]
+    if (!feat) return
+    el.dataset.cat = feat.cat || 'shipyard'
+    el.dataset.case = feat.id
     const imgSrc = isSafeMediaUrl(feat.img) ? feat.img : '/images/hero-shipyard-day.jpg'
     const chipsHtml = (feat.tags || [feat.tag || '核心标杆'])
       .slice(0, 2)
-      .map((t, idx) => `<span class="chip${idx === 1 ? ' green' : ''}">${esc(t)}</span>`)
+      .map((t, ti) => `<span class="chip${ti === 1 ? ' green' : ''}">${esc(t)}</span>`)
       .join('')
-    const metaHtml = (feat.metrics || [])
+    const kpiHtml = (feat.metrics || [])
       .slice(0, 3)
-      .map(([v, l], idx) => `<div><b${idx === 2 ? ' style="color:var(--green)"' : ''}>${esc(v)}</b><span>${esc(l)}</span></div>`)
+      .map(([v, l], ki) => `<div><b${ki === 1 ? ' class="is-green"' : ''}>${esc(v)}</b><span>${esc(l)}</span></div>`)
       .join('')
-    featEl.innerHTML = `
-      <div class="thumb"><img src="${esc(imgSrc)}" alt="${esc(feat.title)}" /></div>
-      <div class="body">
-        <div class="chips">${chipsHtml}</div>
+    el.innerHTML = `
+      <div class="fc-thumb"><div class="chips">${chipsHtml}</div><img src="${esc(imgSrc)}" alt="${esc(feat.title)}" /></div>
+      <div class="fc-body">
         <h3>${esc(feat.title)}</h3>
-        <p style="color:var(--text-2);font-size:14.5px">${esc(feat.summary || feat.desc || '')}</p>
-        <div class="meta">${metaHtml}</div>
+        <p>${esc(feat.summary || feat.desc || '')}</p>
+        <div class="fc-kpis">${kpiHtml}</div>
+        <div class="fc-foot"><span>点击查看挑战与落地方案详情</span><span>查看详情 →</span></div>
       </div>
     `
-  }
+  })
 
   gridEl.innerHTML = rest
     .map((c) => {
@@ -87,7 +92,7 @@ function renderDynamicCases(items) {
         .map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`)
         .join('')
       return `
-        <article class="card card-hover case-card" data-cat="${esc(c.cat || 'shipyard')}" data-case="${esc(c.id)}" style="cursor:pointer">
+        <article class="card card-hover case-card" data-cat="${esc(c.cat || 'gov')}" data-case="${esc(c.id)}" style="cursor:pointer">
           <div class="thumb"><span class="chip tag">${esc(c.tag || (c.tags && c.tags[0]) || '标杆案例')}</span><img src="${esc(imgSrc)}" alt="${esc(c.title)}" loading="lazy" /></div>
           <div class="body">
             <h3>${esc(c.title)}</h3>
@@ -108,7 +113,10 @@ filterEl?.addEventListener('click', (e) => {
   if (!btn) return
   currentCat = btn.dataset.cat
   filterEl.querySelectorAll('button').forEach((b) => b.classList.toggle('is-active', b === btn))
-  applyCategoryFilter()
+  // 同步控制旗舰卡片和下方网格
+  document.querySelectorAll('[data-case]').forEach((c) => {
+    c.style.display = currentCat === 'all' || c.dataset.cat === currentCat ? '' : 'none'
+  })
 })
 
 const openCase = (id) => {
@@ -136,6 +144,11 @@ document.addEventListener('click', (e) => {
   if (card) openCase(card.dataset.case)
 })
 document.getElementById('cdClose')?.addEventListener('click', closeCase)
+document.getElementById('cdConsultBtn')?.addEventListener('click', () => {
+  closeCase()
+  const trigger = document.querySelector('[data-open-consult]')
+  trigger?.click()
+})
 modal?.addEventListener('click', (e) => { if (e.target === modal) closeCase() })
 addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCase() })
 

@@ -6,7 +6,7 @@ import { handleApiRequest } from './server/appointments-api.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 const pages = [
-  'index', 'product', 'product-aiot', 'product-drone', 'product-energy', 'product-digital',
+  'index', 'business', 'product', 'product-aiot', 'product-drone', 'product-energy', 'product-digital',
   'solutions', 'cases', 'news', 'about', 'contact', 'admin'
 ]
 

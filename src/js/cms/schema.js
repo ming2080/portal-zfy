@@ -42,18 +42,28 @@ export const CMS_PAGES = [
             key: 'global.phone',
             label: '商务咨询热线（显示号码）',
             type: 'text',
-            selector: '.header-tel, .footer-contact .tel, .cta-band a[href^="tel:"]',
+            selector: '.header-tel, .footer-contact .tel, .cb-phone, .fd-pop-tel b, .qc-tel a, .cta-band a[href^="tel:"]',
             attr: 'phone',
             all: true,
             defaultValue: '139-6090-8352',
-            hint: '修改后自动同步顶栏、页脚及各页面 CTA 按钮上的拨号链接与展示号码。'
+            hint: '修改后自动同步顶栏、页脚、悬浮咨询栏及各页转化卡片上的拨号号码。'
+          },
+          {
+            key: 'global.wechatQr',
+            label: '商务顾问微信二维码（全站同步）',
+            type: 'image',
+            selector: '.wechat-qr-img',
+            attr: 'src',
+            all: true,
+            defaultValue: '/images/wechat-qr.png',
+            hint: '上传真实企微/微信二维码后，全站页脚、右侧悬浮栏、各页咨询带与联系我们页自动同步替换。'
           },
           {
             key: 'global.headerCtaText',
-            label: '顶栏右侧主按钮文案',
+            label: '顶栏右侧联系按钮文案',
             type: 'text',
-            selector: '.header-cta .btn-primary',
-            defaultValue: '预约方案演示'
+            selector: '.nav-contact-btn',
+            defaultValue: '联系我们'
           }
         ]
       },
@@ -107,117 +117,71 @@ export const CMS_PAGES = [
      ========================================================= */
   {
     id: 'index',
-    name: '网站首页',
+    name: '网站首页（8 大模块一致下拉）',
     shortName: '网站首页',
     icon: 'home',
     url: '/index.html',
-    desc: '管理首页首屏 4 屏轮播、安全能力 KPI、安全管控“一张图”、价值对比、四大垂直场景、四大业务板块与标杆案例。',
-    collections: ['heroSlides', 'platformSteps'],
+    desc: '管理首页全景定位主视觉、“一张图”五大闭环、业务/产品/场景/双旗舰案例及底部联系模块。',
+    collections: ['platformSteps'],
     sections: [
       {
-        id: 'index.heroKpi',
-        title: '首屏底部 · 关键安全能力数据条（4 项 KPI）',
-        desc: '展示在首屏 Banner 下方的 4 项核心能力指标。',
+        id: 'index.heroV2',
+        title: '模块 01 · 首屏核心定位（全景主视觉与标语）',
+        desc: '控制首页首屏深蓝全景主图、公司主标题、定位副标题与资质眉标。',
         fields: [
-          { key: 'index.kpi1.val', label: '指标 1 数值', type: 'text', selector: '.kpi-strip .it:nth-child(1) b', attr: 'metric', defaultValue: '99.9|%' },
-          { key: 'index.kpi1.lbl', label: '指标 1 说明', type: 'text', selector: '.kpi-strip .it:nth-child(1) span', defaultValue: '全钢船舱定位判向精度' },
-          { key: 'index.kpi2.val', label: '指标 2 数值', type: 'text', selector: '.kpi-strip .it:nth-child(2) b', attr: 'metric', defaultValue: '10|+' },
-          { key: 'index.kpi2.lbl', label: '指标 2 说明', type: 'text', selector: '.kpi-strip .it:nth-child(2) span', defaultValue: '船厂专属 AI 主动识别' },
-          { key: 'index.kpi3.val', label: '指标 3 数值', type: 'text', selector: '.kpi-strip .it:nth-child(3) b', attr: 'metric', defaultValue: '3–5|min' },
-          { key: 'index.kpi3.lbl', label: '指标 3 说明', type: 'text', selector: '.kpi-strip .it:nth-child(3) span', defaultValue: '有限空间风险提前预警' },
-          { key: 'index.kpi4.val', label: '指标 4 数值', type: 'text', selector: '.kpi-strip .it:nth-child(4) b', attr: 'metric', defaultValue: '<2|秒' },
-          { key: 'index.kpi4.lbl', label: '指标 4 说明', type: 'text', selector: '.kpi-strip .it:nth-child(4) span', defaultValue: '应急疏散多端联动触达' }
-        ],
-        note: '数值支持用竖线 “|” 分隔主数字与右上角单位（例如 99.9|%、10|+）。'
-      },
-      {
-        id: 'index.platformHead',
-        title: '板块一 · 安全管控“一张图”标题区',
-        desc: '具体 5 大场景文案、要点与配图请在下方「安全管控“一张图”五大场景」维护。',
-        fields: [
-          { key: 'index.platform.eyebrow', label: '眉标标签', type: 'text', selector: '#platform .platform-head .eyebrow', defaultValue: '旗舰主打 · 福盾 SAFEYARD OS' },
-          { key: 'index.platform.title', label: '主标题', type: 'text', selector: '#platform .platform-head h2', defaultValue: '智慧造船厂安全管控“一张图”' },
-          { key: 'index.platform.lead', label: '副标题描述', type: 'textarea', selector: '#platform .platform-head .lead', defaultValue: '以统一软件中台串联船坞、车间、码头与在建舱室，构建从“看得见人”到“管得住险”的全闭环安全管控体系。' }
+          { key: 'index.heroV2.bg', label: '首屏全景融合背景图', type: 'image', selector: '#heroV2Bg', attr: 'src', defaultValue: '/images/hero-v2-panorama.jpg' },
+          { key: 'index.heroV2.badge', label: '眉标主标签', type: 'text', selector: '#heroV2Badge', defaultValue: '2014 · 国家级科技型中小企业' },
+          { key: 'index.heroV2.badgeSub', label: '眉标补充说明', type: 'text', selector: '#heroV2BadgeSub', defaultValue: '服务全国 30 省市 · 政企与工业全栈数智化交付' },
+          { key: 'index.heroV2.title', label: '首屏主标题', type: 'text', selector: '#heroV2Title', defaultValue: '福建中福云信息科技' },
+          { key: 'index.heroV2.sub', label: '首屏核心定位副标题', type: 'textarea', selector: '#heroV2Sub', defaultValue: '自研数字孪生与 AIoT 引擎为核心的行业数智化解决方案提供商' }
         ]
       },
       {
-        id: 'index.compare',
-        title: '板块二 · 产品价值跃迁对比',
-        desc: '传统单点定位方案与中福云福盾 SafeYard OS 的 5 维度能力对比。',
+        id: 'index.productsHead',
+        title: '模块 03 · 产品中心与“一张图”标题区',
+        desc: '具体 5 大场景文案、要点与配图请在下方「安全管控“一张图”五大场景」维护。',
         fields: [
-          { key: 'index.cmp.eyebrow', label: '眉标', type: 'text', selector: 'main > section:nth-of-type(3) .eyebrow', defaultValue: '价值跃迁' },
-          { key: 'index.cmp.title', label: '主标题', type: 'text', selector: 'main > section:nth-of-type(3) h2', defaultValue: '从“单点定位”升级为“全要素安全闭环”' },
-          { key: 'index.cmp.lead', label: '导语', type: 'text', selector: 'main > section:nth-of-type(3) .lead', defaultValue: '直击造船现场安全痛点，以实战化闭环管控取代单一硬件堆砌。' },
-          { key: 'index.cmp.r1.zfy', label: '空间定位 · 中福云能力', type: 'text', selector: '.compare .compare-row:nth-child(2) > div:nth-child(3)', attr: 'afterSpan', defaultValue: '全钢舱室防串舱判向，厂区全域无感无缝覆盖' },
-          { key: 'index.cmp.r2.zfy', label: '态势可视 · 中福云能力', type: 'text', selector: '.compare .compare-row:nth-child(3) > div:nth-child(3)', attr: 'afterSpan', defaultValue: '全厂三维实景数字孪生，随建造进度动态演进' },
-          { key: 'index.cmp.r3.zfy', label: '违章防控 · 中福云能力', type: 'text', selector: '.compare .compare-row:nth-child(4) > div:nth-child(3)', attr: 'afterSpan', defaultValue: '10+ 专属 AI 主动识别并自动绑定定位责任人' },
-          { key: 'index.cmp.r4.zfy', label: '作业许可 · 中福云能力', type: 'text', selector: '.compare .compare-row:nth-child(5) > div:nth-child(3)', attr: 'afterSpan', defaultValue: '“票-人-位-环”四核验放行，异常自动暂停' },
-          { key: 'index.cmp.r5.zfy', label: '受限空间 · 中福云能力', type: 'text', selector: '.compare .compare-row:nth-child(6) > div:nth-child(3)', attr: 'afterSpan', defaultValue: '精准核验进出人数 + 气体趋势预警 + 联动通风' }
+          { key: 'index.prod.title', label: '产品中心主标题', type: 'text', selector: '#sec-products .section-head:first-of-type h2', defaultValue: '三大核心行业产品平台，软硬一体开箱即用' },
+          { key: 'index.platform.eyebrow', label: '一张图眉标', type: 'text', selector: '#sec-products .platform-head .eyebrow', defaultValue: '旗舰产品实景交互 · 福盾 SAFEYARD OS' },
+          { key: 'index.platform.title', label: '一张图标题', type: 'text', selector: '#sec-products .platform-head h3', defaultValue: '智慧造船厂安全管控“一张图”五大闭环演示' }
         ]
       },
       {
         id: 'index.scenes',
-        title: '板块三 · 四大重点垂直场景卡片与配图',
-        desc: '造船厂、智慧工地、智慧化工、智能牧场 4 张场景主图与核心文案。',
+        title: '模块 04 · 四大核心应用场景配图与简介',
+        desc: '智慧船厂、智慧工地、智慧养殖场、新能源光储充检 4 张场景卡。',
         fields: [
-          { key: 'index.scenes.title', label: '板块主标题', type: 'text', selector: 'main > section:nth-of-type(4) h2', defaultValue: '深耕四大工业与现代农牧场景' },
-          { key: 'index.s1.img', label: '卡片 1 配图（智慧造船厂）', type: 'image', selector: '.scene-grid .scene-card:nth-child(1) .thumb img', attr: 'src', defaultValue: '/images/hero-shipyard-day.jpg' },
-          { key: 'index.s1.title', label: '卡片 1 标题', type: 'text', selector: '.scene-grid .scene-card:nth-child(1) h3', defaultValue: '智慧造船厂安全管控' },
-          { key: 'index.s1.desc', label: '卡片 1 描述', type: 'textarea', selector: '.scene-grid .scene-card:nth-child(1) .body p', defaultValue: '船舱精准定位、AI 主动识别、受限空间监护与作业票四核验一体化管控。' },
-          { key: 'index.s2.img', label: '卡片 2 配图（智慧工地）', type: 'image', selector: '.scene-grid .scene-card:nth-child(2) .thumb img', attr: 'src', defaultValue: '/images/biz-construction-day.jpg' },
-          { key: 'index.s2.title', label: '卡片 2 标题', type: 'text', selector: '.scene-grid .scene-card:nth-child(2) h3', defaultValue: '智慧工地综合监管' },
-          { key: 'index.s2.desc', label: '卡片 2 描述', type: 'textarea', selector: '.scene-grid .scene-card:nth-child(2) .body p', defaultValue: '劳务实名、危大工程在线监测、AI 违章识别与绿色施工自动联动。' },
-          { key: 'index.s3.img', label: '卡片 3 配图（智慧化工）', type: 'image', selector: '.scene-grid .scene-card:nth-child(3) .thumb img', attr: 'src', defaultValue: '/images/biz-chemical-day.jpg' },
-          { key: 'index.s3.title', label: '卡片 3 标题', type: 'text', selector: '.scene-grid .scene-card:nth-child(3) h3', defaultValue: '智慧化工与能源园区' },
-          { key: 'index.s3.desc', label: '卡片 3 描述', type: 'textarea', selector: '.scene-grid .scene-card:nth-child(3) .body p', defaultValue: '重大危险源预警、特殊作业全闭环与防爆区域人员精准定员。' },
-          { key: 'index.s4.img', label: '卡片 4 配图（智能牧场）', type: 'image', selector: '.scene-grid .scene-card:nth-child(4) .thumb img', attr: 'src', defaultValue: '/images/biz-ranch-day.jpg' },
-          { key: 'index.s4.title', label: '卡片 4 标题', type: 'text', selector: '.scene-grid .scene-card:nth-child(4) h3', defaultValue: '智能牧场数字化管理' },
-          { key: 'index.s4.desc', label: '卡片 4 描述', type: 'textarea', selector: '.scene-grid .scene-card:nth-child(4) .body p', defaultValue: 'AI 牛只个体识别、健康繁育预警、圈舍智能环控与低空巡牧。' }
+          { key: 'index.s1.img', label: '场景 1 配图（智慧船厂）', type: 'image', selector: '#sec-scenarios .scene-card:nth-child(1) .thumb img', attr: 'src', defaultValue: '/images/mod-positioning-day.jpg' },
+          { key: 'index.s1.title', label: '场景 1 标题', type: 'text', selector: '#sec-scenarios .scene-card:nth-child(1) h3', defaultValue: '智慧船厂' },
+          { key: 'index.s2.img', label: '场景 2 配图（智慧工地）', type: 'image', selector: '#sec-scenarios .scene-card:nth-child(2) .thumb img', attr: 'src', defaultValue: '/images/biz-construction-day.jpg' },
+          { key: 'index.s2.title', label: '场景 2 标题', type: 'text', selector: '#sec-scenarios .scene-card:nth-child(2) h3', defaultValue: '智慧工地' },
+          { key: 'index.s3.img', label: '场景 3 配图（智慧养殖场）', type: 'image', selector: '#sec-scenarios .scene-card:nth-child(3) .thumb img', attr: 'src', defaultValue: '/images/case-nanping-deer.jpg' },
+          { key: 'index.s3.title', label: '场景 3 标题', type: 'text', selector: '#sec-scenarios .scene-card:nth-child(3) h3', defaultValue: '智慧养殖场' },
+          { key: 'index.s4.img', label: '场景 4 配图（新能源光储充检）', type: 'image', selector: '#sec-scenarios .scene-card:nth-child(4) .thumb img', attr: 'src', defaultValue: '/images/biz-energy.jpg' },
+          { key: 'index.s4.title', label: '场景 4 标题', type: 'text', selector: '#sec-scenarios .scene-card:nth-child(4) h3', defaultValue: '新能源光储充检' }
         ]
-      },
+      }
+    ]
+  },
+
+  /* =========================================================
+     1.5 业务概览 (business.html)
+     ========================================================= */
+  {
+    id: 'business',
+    name: '业务概览（九大业务与无标硬件）',
+    shortName: '业务概览',
+    icon: 'grid',
+    url: '/business.html',
+    desc: '管理业务概览页 Banner 主视觉、软件底座与 8 款去 LOGO 硬件终端介绍。',
+    sections: [
       {
-        id: 'index.pillars',
-        title: '板块四 · 四大业务板块卡片与配图',
-        desc: 'AIoT 数字孪生、无人机低空经济、光储充检一体化、数智转型与集成。',
+        id: 'business.banner',
+        title: '顶部 Banner 主视觉与导语',
         fields: [
-          { key: 'index.pillars.title', label: '板块主标题', type: 'text', selector: 'main > section:nth-of-type(5) h2', defaultValue: '四大业务板块，服务政企全景' },
-          { key: 'index.p1.img', label: '板块 1 配图（AIoT 数字孪生）', type: 'image', selector: '.pillar-grid .pillar-card:nth-child(1) .thumb img', attr: 'src', defaultValue: '/images/biz-water-city.jpg' },
-          { key: 'index.p1.title', label: '板块 1 标题', type: 'text', selector: '.pillar-grid .pillar-card:nth-child(1) h3', defaultValue: 'AIoT 实时数字孪生' },
-          { key: 'index.p1.desc', label: '板块 1 描述', type: 'textarea', selector: '.pillar-grid .pillar-card:nth-child(1) .body p', defaultValue: '融合实景三维与物联感知，打造孪生水利“四预”与校园一张图。' },
-          { key: 'index.p2.img', label: '板块 2 配图（无人机低空经济）', type: 'image', selector: '.pillar-grid .pillar-card:nth-child(2) .thumb img', attr: 'src', defaultValue: '/images/biz-low-altitude.jpg' },
-          { key: 'index.p2.title', label: '板块 2 标题', type: 'text', selector: '.pillar-grid .pillar-card:nth-child(2) h3', defaultValue: '无人机低空经济' },
-          { key: 'index.p2.desc', label: '板块 2 描述', type: 'textarea', selector: '.pillar-grid .pillar-card:nth-child(2) .body p', defaultValue: '低空集群智能调度与自主巡检，巡检效率大幅提升 20 倍。' },
-          { key: 'index.p3.img', label: '板块 3 配图（光储充检一体化）', type: 'image', selector: '.pillar-grid .pillar-card:nth-child(3) .thumb img', attr: 'src', defaultValue: '/images/biz-energy.jpg' },
-          { key: 'index.p3.title', label: '板块 3 标题', type: 'text', selector: '.pillar-grid .pillar-card:nth-child(3) h3', defaultValue: '光储充检一体化' },
-          { key: 'index.p3.desc', label: '板块 3 描述', type: 'textarea', selector: '.pillar-grid .pillar-card:nth-child(3) .body p', defaultValue: '光+储+充+电池检测协同运营，峰谷套利降本最高 20%。' },
-          { key: 'index.p4.img', label: '板块 4 配图（数智转型与集成）', type: 'image', selector: '.pillar-grid .pillar-card:nth-child(4) .thumb img', attr: 'src', defaultValue: '/images/biz-digital-day.jpg' },
-          { key: 'index.p4.title', label: '板块 4 标题', type: 'text', selector: '.pillar-grid .pillar-card:nth-child(4) h3', defaultValue: '数智转型与集成' },
-          { key: 'index.p4.desc', label: '板块 4 描述', type: 'textarea', selector: '.pillar-grid .pillar-card:nth-child(4) .body p', defaultValue: '敏捷软件定制、智能化工程、电力配套与全周期运维。' }
-        ]
-      },
-      {
-        id: 'index.cases',
-        title: '板块五 · 首页精选标杆案例（3 张）',
-        desc: '展示在首页的 3 个重点交付案例封面图与简介。',
-        fields: [
-          { key: 'index.c1.img', label: '案例 1 封面图', type: 'image', selector: '.cases-grid .case-card:nth-child(1) .thumb img', attr: 'src', defaultValue: '/images/mod-positioning-day.jpg' },
-          { key: 'index.c1.title', label: '案例 1 标题', type: 'text', selector: '.cases-grid .case-card:nth-child(1) h3', defaultValue: '大型船舶制造集团 · 安全管控一体化' },
-          { key: 'index.c1.desc', label: '案例 1 简介', type: 'textarea', selector: '.cases-grid .case-card:nth-child(1) .body p', defaultValue: '全钢船舱精准定位与厂区全域覆盖，贯通全厂安全管控闭环。' },
-          { key: 'index.c2.img', label: '案例 2 封面图', type: 'image', selector: '.cases-grid .case-card:nth-child(2) .thumb img', attr: 'src', defaultValue: '/images/biz-water-city.jpg' },
-          { key: 'index.c2.title', label: '案例 2 标题', type: 'text', selector: '.cases-grid .case-card:nth-child(2) h3', defaultValue: '智慧水利数字孪生流域“四预”平台' },
-          { key: 'index.c2.desc', label: '案例 2 简介', type: 'textarea', selector: '.cases-grid .case-card:nth-child(2) .body p', defaultValue: '落地多地水利部门，赋能水资源预报、预警、预演、预案。' },
-          { key: 'index.c3.img', label: '案例 3 封面图', type: 'image', selector: '.cases-grid .case-card:nth-child(3) .thumb img', attr: 'src', defaultValue: '/images/biz-hq-day.jpg' },
-          { key: 'index.c3.title', label: '案例 3 标题', type: 'text', selector: '.cases-grid .case-card:nth-child(3) h3', defaultValue: '某高校访客中心物联网综合平台' },
-          { key: 'index.c3.desc', label: '案例 3 简介', type: 'textarea', selector: '.cases-grid .case-card:nth-child(3) .body p', defaultValue: '统管访客中心、地下科研与车库，构建四大综合调度底座。' }
-        ]
-      },
-      {
-        id: 'index.cta',
-        title: '板块六 · 底部预约横幅（CTA）',
-        desc: '首页最底部引导预约演示的行动横幅。',
-        fields: [
-          { key: 'index.cta.title', label: '横幅标题', type: 'text', selector: '.cta-band h2', defaultValue: '服务尽善尽美 · 技术精益求精' },
-          { key: 'index.cta.desc', label: '横幅副标题', type: 'text', selector: '.cta-band p', defaultValue: '预约专属解决方案经理，获取定制方案与实景系统演示。' }
+          { key: 'business.hero.title', label: '主标题', type: 'text', selector: '.page-hero h1', defaultValue: '全栈数智化业务与技术底座' },
+          { key: 'business.hero.lead', label: '导语描述', type: 'textarea', selector: '.page-hero .lead', defaultValue: '围绕“软件开发底座 + 工业/农牧硬件矩阵 + 物联网 + 人工智能”，深度赋能智慧船厂、智慧工地、智慧养殖场与新能源光储充检四大核心场景。' },
+          { key: 'business.hero.img', label: '右侧 3D 配图', type: 'image', selector: '.banner-stage .bs-main img', attr: 'src', defaultValue: '/images/banner-business.jpg' }
         ]
       }
     ]

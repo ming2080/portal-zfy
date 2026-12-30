@@ -222,25 +222,67 @@ export const DEFAULT_PLATFORM_STEPS = [
 
 export const DEFAULT_CASES = [
   {
-    id: 'c0',
+    id: 'c_dongnan',
     cat: 'shipyard',
     featured: true,
     img: '/images/hero-shipyard-day.jpg',
-    tag: '核心标杆 · 智慧造船厂',
-    tags: ['智慧造船厂', '数字孪生', '安全管控一体化'],
-    title: '华东某大型船舶制造集团 · 全厂区安全管控一体化平台',
-    summary: '全钢船舱精准定位与厂区全域覆盖，贯通作业票四核验、受限空间监护与 10+ AI 主动识别。',
-    desc: '覆盖 3 座干船坞、12 座分段制造车间与 18 艘在建大型船舶，基于福盾 SafeYard OS 实现全厂人、机、环、船、作业全要素可视化闭环管控。',
-    metrics: [['120万㎡', '数字孪生覆盖面积'], ['15,000+', '实时定位在网人数'], ['-71%', '现场违章同比下降']],
+    tag: '核心标杆 · 智慧船厂',
+    tags: ['智慧船厂', '东南船厂', '安全管控一体化'],
+    title: '东南船厂 · 智慧船厂安全管控一体化平台',
+    summary: '全钢船舱精准定位与 AOA/蓝牙厂区漫游，贯通作业票四核验、受限空间监护与 10+ AI 主动识别。',
+    desc: '针对东南船厂大型船舶建造现场全钢舱室屏蔽强、密闭作业风险高与外协监管难等核心痛点，基于福盾 SafeYard OS 与全套无标防爆感知终端，实现全厂人、机、环、船、作业全要素可视化闭环管控。',
+    metrics: [['-71%', '现场违章率同比下降'], ['0 事故', '受限空间窒息事故'], ['99.9%', '全钢舱室判向精度']],
     pains: [
-      '原有定位、视频、门禁与作业票系统割裂，告警难以闭环',
-      '全钢船舱屏蔽严重，传统方案易漂移串层',
-      '高危纸质作业票量大，监护人离岗难以及时发现'
+      '原有定位、视频、门禁与作业票系统割裂，现场告警难以闭环整改',
+      '全钢船舱屏蔽严重，传统定位方案易漂移串层、难以精准定员',
+      '高危纸质作业票审批流转慢，监护人离岗难以及时发现干预'
     ],
     sols: [
-      '部署全钢船舱防串层精准定位与厂区全域覆盖体系，单终端无缝漫游',
-      '落地“票-人-位-环”四核验电子作业票，监护人离岗自动暂停作业',
-      '平滑利旧现场监控实现违章主动识别，自动匹配责任人限期闭环'
+      '部署全钢船舱抗屏蔽防串层定位 + AOA/蓝牙厂区全域覆盖体系，单终端无感漫游',
+      '落地“票-人-位-环”四核验电子作业票与气体趋势提前 3–5 分钟预警联动通风',
+      '平滑利旧现场既有监控实现 10+ 场景 AI 违章主动识别，自动匹配责任人闭环'
+    ]
+  },
+  {
+    id: 'c_nanping',
+    cat: 'farm',
+    featured: true,
+    img: '/images/case-nanping-deer.jpg',
+    tag: '核心标杆 · 智慧养殖场',
+    tags: ['智慧养殖场', '南平鹿场', '无标感知终端'],
+    title: '南平鹿场 · 梅花鹿智慧养殖与全域管护平台',
+    summary: '部署无标防水定位项圈/耳标与鹿舍环境环控终端，实现鹿群实时定位、越栏预警与温湿自动调控。',
+    desc: '立足福建南平生态山地梅花鹿养殖场真实工况，基于福牧 SmartRanch OS 与全套无标农牧智能硬件，打通鹿群精准定位清点、健康与繁育/产茸预警、圈舍智能环控与品质溯源全链路。',
+    metrics: [['100%', '鹿群档案与定位覆盖'], ['-35%', '人工巡栏清点耗时'], ['+22%', '健康与繁育预警率']],
+    pains: [
+      '山地散养与大面积圈舍人工巡栏盘点耗时费力，越栏离群风险难以及时发现',
+      '梅花鹿发情繁育、产茸期及早期疾病依赖老师傅经验，易错失最佳干预期',
+      '鹿舍温湿度与氨气波动大，人工开关通风降温滞后影响鹿群健康与品质'
+    ],
+    sols: [
+      '为鹿群佩戴无标 IP68 轻量化定位项圈与耳标，自动盘点并支持电子围栏越栏告警',
+      '24 小时分析活动量与采食节律，提前预警健康异常并精准推送繁育与管护提醒',
+      '部署养殖场环境传感与环控终端，自动联动风机湿帘并建立一鹿一码全周期溯源档案'
+    ]
+  },
+  {
+    id: 'c_site',
+    cat: 'construction',
+    featured: false,
+    img: '/images/biz-construction-day.jpg',
+    tag: '智慧工地',
+    tags: ['智慧工地', '数字孪生', '危大监测'],
+    title: '大型交通枢纽 · 智慧工地全要素监管平台',
+    summary: '集成三维数字孪生、劳务实名、深基坑高支模 24h 监测与扬尘自动喷淋联动。',
+    desc: '依托福筑 SmartSite OS 智慧工地云平台，整合现场三维实景、远程一键广播调度、劳务实名、危大工程监测与绿色双碳统计，全面赋能工程项目安全、质量与进度管控。',
+    metrics: [['-65%', '违章作业同比下降'], ['100%', '劳务实名在场率'], ['1,800+', '在线物联监测点']],
+    pains: [
+      '多方分包与高危机械交叉作业多，人工监管难全天候覆盖',
+      '深基坑、高支模与扬尘噪声监管实时性不足，跨工地调度效率低'
+    ],
+    sols: [
+      '部署数字孪生指挥中心与远程一键广播调度，现场隐患秒级喊话闭环',
+      '落地劳务实名定位、危大工程 24 小时自动预警与扬尘超标自动降尘喷淋'
     ]
   },
   {
@@ -251,7 +293,7 @@ export const DEFAULT_CASES = [
     tag: '孪生水利',
     tags: ['智慧水利', '数字孪生流域', '四预平台'],
     title: '智慧水利数字孪生流域“四预”系统项目',
-    summary: '自研数字孪生流域四预平台，落地多地水利部门支撑水资源预警调度。',
+    summary: '自研数字孪生流域四预平台，落地多地水利部门支撑水资源态势预报与科学调度。',
     desc: '中福云自研数字孪生流域四预管理平台，已成功落地某流域多地水利部门开展水资源预警与科学调度。',
     metrics: [['四预闭环', '预报/预警/预演/预案'], ['三维孪生', '全域水情可视'], ['多地落地', '流域水资源调度']],
     pains: [
@@ -270,10 +312,10 @@ export const DEFAULT_CASES = [
     img: '/images/biz-hq-day.jpg',
     tag: '智慧校园',
     tags: ['智慧校园', '物联网平台', '综合运维'],
-    title: '某大学演武运动场访客中心物联网平台项目',
-    summary: '覆盖访客中心、地下科研配套与车库，统建四大运维与安全调度底座。',
+    title: '某大学演武运动场访客中心物联平台',
+    summary: '覆盖访客中心、地下科研配套与车库，统建综合运维、物联与安全调度四大底座。',
     desc: '作为某高校演武运动场改造核心智能化项目，全面覆盖访客中心入口、地下科研服务配套及车库等重点区域。',
-    metrics: [['4 大平台', '物联/运维/服务/安全'], ['统一管控', '人 · 车 · 物全覆盖'], ['7×24h', '稳定运行保障']],
+    metrics: [['4 大平台', '物联/运维/服务/安全'], ['100%', '人 · 车 · 物全纳管'], ['7×24h', '稳定运行保障']],
     pains: [
       '访客流量大，地下科研配套与车库子系统众多、彼此孤立',
       '缺少统一运维与安全调度中枢，异常响应效率偏低'
@@ -288,79 +330,19 @@ export const DEFAULT_CASES = [
     cat: 'gov',
     featured: false,
     img: '/images/biz-energy.jpg',
-    tag: '能源园区',
-    tags: ['能源园区', '智能化安防', '系统集成'],
-    title: '某能源企业大型园区景观工程智能化项目',
-    summary: '集成监控、智能照明、广播、门禁与车辆管理，构建园区统一安防体系。',
-    desc: '针对大型能源企业总部及园区环境特点，承建园区统一安防管理平台与智能化工程集成，打造高可靠安全底座。',
-    metrics: [['5 大领域', '监控/照明/广播/门禁/车辆'], ['统一平台', '集中可视化管控'], ['交钥匙', '设计施工运维一体']],
+    tag: '新能源园区',
+    tags: ['新能源光储充检', '园区安防', '交钥匙交付'],
+    title: '某能源企业大型园区智能化与光储充检项目',
+    summary: '统建园区综合安防与光储充检微电网协同调度，实现绿电消纳与峰谷用能降本。',
+    desc: '针对大型能源企业总部及园区环境特点，承建园区统一安防管理平台与光储充检智慧微电网一体化工程，打造高可靠低碳园区。',
+    metrics: [['-18%', '园区综合电费降幅'], ['5 大系统', '安防照明门禁联动'], ['交钥匙', '设计施工运维一体']],
     pains: [
-      '园区面积广、出入口多，安防、照明、广播与车辆系统独立运行',
-      '夜间照明能耗高，人工巡检与应急联动效率不足'
+      '园区面积广、出入口多，安防、照明、广播与能源系统独立运行',
+      '峰谷电价差大，屋顶光伏与充电负荷缺乏智能协同调度'
     ],
     sols: [
-      '实施园区综合安防管理平台，无缝联动监控、门禁、车辆与广播',
-      '引入智能照明策略与异常联动，全面提升园区安全等级与管理效率'
-    ]
-  },
-  {
-    id: 'c_cabin',
-    cat: 'shipyard',
-    featured: false,
-    img: '/images/mod-confined-day.jpg',
-    tag: '船厂受限空间',
-    tags: ['智慧造船厂', '受限空间', '气体在线'],
-    title: '大型修造船基地 · 密闭舱室受限空间智能监护',
-    summary: '密闭舱室精准定员、有害气体趋势预警与风机联动，实现密闭作业零事故。',
-    desc: '面向修船压载舱、货油舱涂装除锈等高危密闭作业，提供 30 分钟快速布防的便携式舱室安全监护方案。',
-    metrics: [['216 舱', '并发在线监护'], ['0 事故', '窒息中毒零发生'], ['秒级', '超限自动联动']],
-    pains: [
-      '手工登记进出舱室人员易错漏，险情发生时难确认滞留人数',
-      '传统气体检测无法远程预警，难以及时联动通风与撤人'
-    ],
-    sols: [
-      '舱口精准定员核验进出方向与实时在舱人数，全程零错漏',
-      '工业防爆气体监测实时回传，超限前 3–5 分钟预警并联动风机'
-    ]
-  },
-  {
-    id: 'c_site',
-    cat: 'industry',
-    featured: false,
-    img: '/images/biz-construction-day.jpg',
-    tag: '工地 & 化工',
-    tags: ['智慧工地', '智慧化工', '双重预防'],
-    title: '大型交通枢纽智慧工地 & 化工园区双重预防平台',
-    summary: '集成劳务实名、危大工程监测、重大危险源预警与特殊作业全闭环。',
-    desc: '融合劳务实名、深基坑高支模监测及危化重大危险源监管，助力建筑施工与化工园区全面数字化升级。',
-    metrics: [['-65%', '违章作业同比下降'], ['100%', '劳务实名在场率'], ['1,800+', '在线物联监测点']],
-    pains: [
-      '多方分包与高危机械交叉作业多，人工监管难全天候覆盖',
-      '危化重大危险源与八大特殊作业合规监管与台账压力大'
-    ],
-    sols: [
-      '统一部署实名核验、危大工程在线监测与 10+ 场景 AI 主动巡检',
-      '全面落地高危特殊作业电子化闭环与风险四色图双重预防机制'
-    ]
-  },
-  {
-    id: 'c_ranch',
-    cat: 'industry',
-    featured: false,
-    img: '/images/biz-ranch-day.jpg',
-    tag: '智能牧场',
-    tags: ['智能牧场', 'AI 个体识别', '环控物联'],
-    title: '万头级现代乳业牧场 · AI 个体识别与智能环控',
-    summary: '牛只视觉识别、健康繁育预警、圈舍自动环控与低空无人机巡牧。',
-    desc: '将智能物联与 AI 识别能力延伸至现代规模化牧场，实现牛只健康繁育监测、智能环控与生物安全全链路数字化。',
-    metrics: [['12,000 头', '在线监测规模'], ['+18%', '繁育受胎率提升'], ['-30%', '人工巡栏成本降低']],
-    pains: [
-      '万头牧场人工查情漏检率高，夏季高温易造成产奶量下滑',
-      '外来车辆消杀难留痕，广袤草场人工巡护成本高'
-    ],
-    sols: [
-      '通道 AI 视觉个体识别 + 全天候健康繁育监测精准捕捉配种窗口',
-      '圈舍温湿自动联动通风喷淋 + 低空巡牧与车辆消杀全程溯源'
+      '实施园区综合安防平台与光储充检微电网协同运营，智能削峰填谷',
+      '提供配电改造、设备供货、系统联调与 7×24 运维一站式交付'
     ]
   }
 ]
@@ -371,14 +353,14 @@ export const DEFAULT_NEWS = [
     cat: 'company',
     catLabel: '企业要闻',
     featured: true,
-    date: '2026 年',
+    date: '2026 年度',
     img: '/images/hero-shipyard-day.jpg',
-    title: '福建中福云完成天使轮融资，全面加速智慧造船厂安全管控与数字孪生平台升级',
-    summary: '本轮资金将重点投向智慧船厂安全管控平台、实景数字孪生与多行业智能应用研发。',
+    title: '福建中福云完成天使轮融资，加速智慧船厂与多行业数字孪生平台升级',
+    summary: '本轮资金将重点投向智慧船厂安全管控、智慧工地、智慧养殖场及新能源光储充检核心产品研发与全国交付。',
     body: [
       '福建中福云信息科技有限公司正式宣布于 2026 年完成天使轮融资。自 2014 年在福州成立以来，中福云深耕政企信息化与数字孪生领域，2025 年获评国家级科技型中小企业，业务覆盖全国 30 个省市。',
-      '<blockquote>“服务尽善尽美、技术精益求精”——向国内领先的信息化、数智化整体解决方案提供商稳步迈进。</blockquote>',
-      '本轮融资将重点投向三大方向：第一，持续升级旗舰产品「福盾 SafeYard OS 智慧造船厂安全管控一体化平台」，深化全钢船舱精准定位、特殊作业“四核验”与 10+ 场景 AI 主动预警能力；第二，增强实景数字孪生底座在水利、校园、工地、化工与智能牧场等行业的快速交付能力；第三，拓展低空经济智能巡检与光储充检智慧能源生态。'
+      '<blockquote>“服务尽善尽美、技术精益求精”——向国内领先的行业数智化整体解决方案提供商稳步迈进。</blockquote>',
+      '本轮融资将重点投向三大方向：第一，持续升级「福盾 SafeYard OS 智慧船厂安全管控平台」，深化全钢船舱精准定位、作业四核验与 10+ 场景 AI 主动预警；第二，加快智慧工地、智慧养殖场（鹿场/牧场）等无标软硬一体产品的全国规模化交付；第三，深化新能源光储充检微电网生态布局。'
     ]
   },
   {
@@ -387,106 +369,81 @@ export const DEFAULT_NEWS = [
     catLabel: '产品发布',
     featured: false,
     date: '2025.12.08',
-    img: '/images/biz-low-altitude.jpg',
-    title: '中福云发布 AIoT 数字孪生、无人机低空经济与光储充检核心产品矩阵',
-    summary: '覆盖流域四预、低空集群智能巡检与光储充检一体化运营。',
+    img: '/images/banner-business.jpg',
+    title: '中福云发布全栈 AIoT 硬件矩阵与光储充检智慧管理平台',
+    summary: '涵盖船厂无标防爆终端、AOA/蓝牙定位设备及鹿场智能感知硬件全系产品。',
     body: [
-      '结合多年大型政企项目实践，中福云正式发布新一轮全栈产品矩阵：涵盖 AIoT 实时数字孪生、无人机低空经济应用、光储充检智能管理一体化及企业数智化转型服务。',
-      '在低空经济领域，平台构建“天空地”一体化巡检与集群调度体系，缺陷识别准确率超 95%，巡检效率提升 20 倍；在智慧能源领域，光储充检平台助力园区与超充场站降低运营成本 15%–20%，同步提供电池安全健康检测与全周期电力配套保障。'
+      '结合多年一线工业与农牧现场实测经验，中福云正式发布新一代全系去 LOGO 智能感知硬件矩阵，完整覆盖船厂主基站/中继器/四合一气体仪/强磁声光告警器、AOA 高精度定位基站、蓝牙定位信标与胸牌终端，以及鹿场专用 IP68 智能定位项圈、耳标和圈舍环控终端。',
+      '同步升级的新能源光储充检智慧管理平台，帮助工业园区与超充场站实现综合用能降本 15%–20%，并配套充电同步电池安全健康监测。'
     ]
   },
   {
     id: 'n2',
-    cat: 'company',
-    catLabel: '企业要闻',
+    cat: 'tech',
+    catLabel: '标杆落地',
     featured: false,
     date: '2025.11.10',
-    img: '/images/biz-water-city.jpg',
-    title: '中福云数字孪生流域“四预”管理平台成功落地多地水利部门',
-    summary: '支撑水资源态势预报、预警、预演、预案科学决策。',
+    img: '/images/case-nanping-deer.jpg',
+    title: '智慧船厂安全管控与数字孪生流域平台在多地标杆项目顺利验收',
+    summary: '以可量化安全与调度成效获得政企与船舶制造客户高度认可。',
     body: [
-      '为助力政府水利部门推进智慧水利建设，中福云自研数字孪生流域“四预”管理平台已正式落地某流域多地水利部门开展水资源预警调度。',
-      '平台融合流域实景三维与水文监测数据，构建孪生水利一张图，全面支撑“预报、预警、预演、预案”业务闭环，助力决策者精准洞察水情趋势并科学评估调度方案。'
-    ]
-  },
-  {
-    id: 'n4',
-    cat: 'tech',
-    catLabel: '行业洞察',
-    featured: false,
-    date: '2025.09.04',
-    img: '/images/illu-positioning.jpg',
-    title: '实践洞察：大型造船厂如何实现全钢密闭舱室精准定员与风险前置预警？',
-    summary: '从“事后追溯”迈向“事前预警、事中联锁”的船厂安全治理闭环。',
-    body: [
-      '大型船舶密闭舱室钢结构屏蔽强、作业交叉复杂，传统单一监管方式往往存在定位漂移串层、人工登记易错漏、现场险情响应滞后等痛点。',
-      '中福云结合一线船厂真实工况，以「福盾 SafeYard OS」统一软件中台为核心，打通舱室抗屏蔽精准定员、厂区全域无缝覆盖、有害气体超限前 3–5 分钟趋势预警及“票-人-位-环”作业四核验，实现异常秒级联动通风、声光告警与快速撤离，助力船企构建本质安全防线。'
+      '中福云承建的东南船厂智慧安全管控一体化平台、南平梅花鹿智慧养殖场数智管护平台及多地数字孪生流域“四预”项目均顺利通过验收并投入常态化稳定运行。',
+      '一线运行数据显示：船厂现场违章率同比下降 71%、密闭舱室保持 0 事故记录；南平鹿场人工巡栏清点耗时降低 35%、健康与繁育预警准确率提升 22%，充分验证了软硬一体方案的可量化业务价值。'
     ]
   },
   {
     id: 'n3',
     cat: 'company',
-    catLabel: '企业要闻',
+    catLabel: '权威认证',
     featured: false,
     date: '2025.07.17',
     img: '/images/biz-hq-day.jpg',
-    title: '中福云通过 ISO-9001:2015 质量管理体系认证并获评国家级科技型中小企业',
-    summary: '同步发布企业 ESG 报告，践行绿色低碳发展承诺。',
+    title: '获评国家级科技型中小企业、AAA 级信用企业并发布 2025 ESG 报告',
+    summary: '通过 ISO-9001:2015 质量管理体系认证，积累 50+ 核心自主软件著作权。',
     body: [
       '福建中福云信息科技有限公司顺利通过 ISO-9001:2015 质量管理体系认证，并获评国家级科技型中小企业，同时正式对外发布企业环境、社会和治理（ESG）报告。',
-      '十余年来，中福云已积累数十项自主软件著作权，获评 AAA 级信用企业、诚信供应商与碳中和承诺示范单位，建立了规范严谨的研发与工程交付质控体系。'
-    ]
-  },
-  {
-    id: 'n5',
-    cat: 'tech',
-    catLabel: '行业洞察',
-    featured: false,
-    date: '2024.11.29',
-    img: '/images/biz-energy.jpg',
-    title: '获评 AAA 级信用企业及碳中和承诺示范单位，深化光储充检绿电布局',
-    summary: '深化园区光储充检微电网与电池安全检测布局。',
-    body: [
-      '中福云顺利获评企业信用评价 AAA 级信用企业、绿色低碳诚信企业及碳中和承诺示范单位等权威认证。',
-      '依托智能能源调度与电力工程配套优势，中福云持续深耕“光伏+储能+充电+检测”一体化智慧微电网建设，帮助商业园区与公共充电场站高效消纳绿电、降低运营成本，助力双碳目标落地。'
+      '十余年来，中福云已积累 50+ 项自主软件著作权，获评 AAA 级信用企业、诚信供应商与碳中和承诺示范单位，建立了规范严谨的研发与工程交付质控体系。'
     ]
   }
 ]
 
 /** 站点内置精选配图库（public/images） */
 export const BUILTIN_MEDIA = [
-  { group: '品牌标识', name: '中福云原版 Logo', url: '/images/logo.png' },
-  { group: '主视觉 Banner', name: '首页 Slide01 · 船舱精准定位 3D', url: '/images/hero-ship-dark.jpg' },
-  { group: '主视觉 Banner', name: '首页 Slide02 · 全厂三维实景孪生', url: '/images/hero-slide-bim.jpg' },
-  { group: '主视觉 Banner', name: '首页 Slide03 · 有限空间管控联动', url: '/images/scene-twin-04.jpg' },
-  { group: '主视觉 Banner', name: '首页 Slide04 · 工业安全终端矩阵', url: '/images/hero-slide-hardware.jpg' },
+  { group: '品牌与转化', name: '中福云原版 Logo', url: '/images/logo.png' },
+  { group: '品牌与转化', name: '商务顾问微信二维码', url: '/images/wechat-qr.png' },
+  { group: '主视觉 Banner', name: 'V2 首页全景数字孪生主视觉', url: '/images/hero-v2-panorama.jpg' },
+  { group: '主视觉 Banner', name: '业务概览 3D 架构 Banner', url: '/images/banner-business.jpg' },
   { group: '主视觉 Banner', name: '产品页主视觉 · 软硬一体全家福', url: '/images/hw-daylight.jpg' },
-  { group: '主视觉 Banner', name: '行业方案 3D Banner', url: '/images/banner-solutions.jpg' },
-  { group: '主视觉 Banner', name: '成功案例 3D Banner', url: '/images/banner-cases.jpg' },
-  { group: '主视觉 Banner', name: '新闻动态 3D Banner', url: '/images/banner-news.jpg' },
-  { group: '主视觉 Banner', name: '关于我们 3D Banner', url: '/images/banner-about.jpg' },
+  { group: '主视觉 Banner', name: '应用场景 3D Banner', url: '/images/banner-solutions.jpg' },
+  { group: '主视觉 Banner', name: '案例展示 3D Banner', url: '/images/banner-cases.jpg' },
+  { group: '主视觉 Banner', name: '新闻资讯 3D Banner', url: '/images/banner-news.jpg' },
+  { group: '主视觉 Banner', name: '关于中福云 3D Banner', url: '/images/banner-about.jpg' },
   { group: '主视觉 Banner', name: '联系我们 3D Banner', url: '/images/banner-contact.jpg' },
+  { group: '无标智能硬件', name: '主基站通讯设备（去LOGO）', url: '/images/hw-base-station.jpg' },
+  { group: '无标智能硬件', name: '网络中继器（去LOGO）', url: '/images/hw-repeater.jpg' },
+  { group: '无标智能硬件', name: '四合一气体检测设备（去LOGO）', url: '/images/hw-gas-detector.jpg' },
+  { group: '无标智能硬件', name: '强磁声光告警器（去LOGO）', url: '/images/hw-alarm.jpg' },
+  { group: '无标智能硬件', name: 'AOA 高精度定位基站（去LOGO）', url: '/images/hw-aoa-station.jpg' },
+  { group: '无标智能硬件', name: '蓝牙定位信标与胸牌（去LOGO）', url: '/images/hw-ble-beacon.jpg' },
+  { group: '无标智能硬件', name: '鹿场智能定位项圈与耳标（去LOGO）', url: '/images/hw-deer-collar.jpg' },
+  { group: '无标智能硬件', name: '养殖场环境传感与环控终端（去LOGO）', url: '/images/hw-farm-env.jpg' },
   { group: '3D 场景插图', name: '一张图 01 · 船舱精准定位（浅底）', url: '/images/scene-light-01.jpg' },
   { group: '3D 场景插图', name: '一张图 02 · AI 主动识别（浅底）', url: '/images/scene-light-02.jpg' },
   { group: '3D 场景插图', name: '一张图 03 · 特殊作业四核验（浅底）', url: '/images/scene-light-03.jpg' },
   { group: '3D 场景插图', name: '一张图 04 · 受限空间监护（浅底）', url: '/images/scene-light-04.jpg' },
   { group: '3D 场景插图', name: '一张图 05 · 一键应急疏散（浅底）', url: '/images/scene-light-05.jpg' },
   { group: '3D 场景插图', name: '船舱精准定位三维剖面', url: '/images/illu-positioning.jpg' },
-  { group: '智能硬件', name: '主基站通讯设备', url: '/images/hw-base-station.jpg' },
-  { group: '智能硬件', name: '网络中继器', url: '/images/hw-repeater.jpg' },
-  { group: '智能硬件', name: '四合一气体检测设备', url: '/images/hw-gas-detector.jpg' },
-  { group: '智能硬件', name: '声光告警器', url: '/images/hw-alarm.jpg' },
-  { group: '行业实景', name: '智慧造船厂实景', url: '/images/hero-shipyard-day.jpg' },
-  { group: '行业实景', name: '船厂定位与作业现场', url: '/images/mod-positioning-day.jpg' },
-  { group: '行业实景', name: '密闭舱室受限空间监护', url: '/images/mod-confined-day.jpg' },
-  { group: '行业实景', name: '智慧工地综合监管', url: '/images/biz-construction-day.jpg' },
-  { group: '行业实景', name: '智慧化工与能源园区', url: '/images/biz-chemical-day.jpg' },
-  { group: '行业实景', name: '智能牧场数字化管理', url: '/images/biz-ranch-day.jpg' },
-  { group: '行业实景', name: '智慧水利数字孪生流域', url: '/images/biz-water-city.jpg' },
-  { group: '行业实景', name: '智慧校园与政企园区', url: '/images/biz-hq-day.jpg' },
-  { group: '行业实景', name: '无人机低空经济巡检', url: '/images/biz-low-altitude.jpg' },
-  { group: '行业实景', name: '光储充检智慧能源', url: '/images/biz-energy.jpg' },
-  { group: '行业实景', name: '政企数智化研发与集成', url: '/images/biz-digital-day.jpg' },
+  { group: '行业与案例实景', name: '东南船厂智慧造船实景', url: '/images/hero-shipyard-day.jpg' },
+  { group: '行业与案例实景', name: '南平梅花鹿智慧养殖场实景', url: '/images/case-nanping-deer.jpg' },
+  { group: '行业与案例实景', name: '船厂定位与作业现场', url: '/images/mod-positioning-day.jpg' },
+  { group: '行业与案例实景', name: '密闭舱室受限空间监护', url: '/images/mod-confined-day.jpg' },
+  { group: '行业与案例实景', name: '智慧工地综合监管', url: '/images/biz-construction-day.jpg' },
+  { group: '行业与案例实景', name: '智慧化工与能源园区', url: '/images/biz-chemical-day.jpg' },
+  { group: '行业与案例实景', name: '智慧水利数字孪生流域', url: '/images/biz-water-city.jpg' },
+  { group: '行业与案例实景', name: '智慧校园与政企园区', url: '/images/biz-hq-day.jpg' },
+  { group: '行业与案例实景', name: '无人机低空经济巡检', url: '/images/biz-low-altitude.jpg' },
+  { group: '行业与案例实景', name: '光储充检智慧能源', url: '/images/biz-energy.jpg' },
+  { group: '行业与案例实景', name: '政企数智化研发与集成', url: '/images/biz-digital-day.jpg' },
   { group: '资质荣誉', name: 'AAA 信用与绿色低碳认证墙', url: '/images/certs-credit.jpg' },
   { group: '资质荣誉', name: '软件著作权与 ISO9001 认证墙', url: '/images/certs-ip.jpg' }
 ]
