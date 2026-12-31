@@ -95,20 +95,21 @@ async function prepareImagePayload(file) {
 
 const PAGE_GROUPS = [
   { title: '全站通用', ids: ['global'] },
-  { title: '核心主页与产品', ids: ['index', 'product', 'product-aiot', 'product-drone', 'product-energy', 'product-digital'] },
-  { title: '方案、案例与企业栏目', ids: ['solutions', 'cases', 'news', 'about', 'contact'] }
+  { title: '官网 8 大主栏目', ids: ['index', 'business', 'product', 'solutions', 'cases', 'news', 'about', 'contact'] },
+  { title: '细分产品专页', ids: ['product-aiot', 'product-drone', 'product-energy', 'product-digital'] }
 ]
 
 const CASE_CATS = [
-  { value: 'shipyard', label: '智慧造船厂' },
-  { value: 'gov', label: '智慧水利 / 校园 / 能源' },
-  { value: 'industry', label: '工地 / 化工 / 牧场' }
+  { value: 'shipyard', label: '智慧船厂' },
+  { value: 'farm', label: '智慧养殖场' },
+  { value: 'construction', label: '智慧工地' },
+  { value: 'gov', label: '孪生水利 / 校园 / 能源' }
 ]
 
 const NEWS_CATS = [
   { value: 'company', label: '企业要闻' },
-  { value: 'product', label: '产品发布' },
-  { value: 'tech', label: '行业洞察' }
+  { value: 'product', label: '标杆上线 / 产品创新' },
+  { value: 'tech', label: '权威认证 / 央国企交付' }
 ]
 
 export function createCmsController({ showToast, onAuthExpired }) {
@@ -606,10 +607,7 @@ export function createCmsController({ showToast, onAuthExpired }) {
 
     const blocks = []
 
-    // 1. 优先渲染富结构集合编辑器（如首页 Hero、案例库、新闻库）
-    if (page.id === 'index') {
-      blocks.push(renderHeroSlidesEditor())
-    }
+    // 1. 优先渲染富结构集合编辑器（案例库、新闻库）
     if (page.id === 'cases') {
       blocks.push(renderCasesManager())
     }
@@ -617,7 +615,7 @@ export function createCmsController({ showToast, onAuthExpired }) {
       blocks.push(renderNewsManager())
     }
 
-    // 2. 渲染普通声明式模块卡片（首页把一张图编辑器穿插在 KPI 之后更符合页面浏览顺序）
+    // 2. 渲染声明式模块卡片（首页在「产品中心与一张图」后嵌入 5 场景互动编辑器）
     for (const sec of page.sections || []) {
       const fieldsHtml = (sec.fields || [])
         .map((f) => {
@@ -671,7 +669,7 @@ export function createCmsController({ showToast, onAuthExpired }) {
         </section>
       `)
 
-      if (page.id === 'index' && sec.id === 'index.platformHead') {
+      if (page.id === 'index' && sec.id === 'index.productsHead') {
         blocks.push(renderPlatformStepsEditor())
       }
     }
@@ -883,8 +881,12 @@ export function createCmsController({ showToast, onAuthExpired }) {
           </select>
         </div>
         <div class="cms-field">
-          <label>发布日期</label>
-          <input type="text" name="date" value="${esc(item.date || todayStr)}" placeholder="例如：2026.05.20" />
+          <label>列表角标短签（可选）</label>
+          <input type="text" name="catLabel" value="${esc(item.catLabel || '')}" placeholder="如：企业要闻 / 标杆上线 / 权威认证" />
+        </div>
+        <div class="cms-field">
+          <label>发布时间 / 年度</label>
+          <input type="text" name="date" value="${esc(item.date || todayStr)}" placeholder="例如：2026 年度 或 2026.05.20" />
         </div>
         <div class="cms-field is-full">
           <label class="check-inline"><input type="checkbox" name="featured"${item.featured ? ' checked' : ''} /> <span>设为新闻页顶部「头条大图」展示</span></label>
@@ -1408,7 +1410,6 @@ export function createCmsController({ showToast, onAuthExpired }) {
 
     if (mode === 'cases') {
       const featured = fd.get('featured') === 'on'
-      if (featured) list.forEach((x) => { x.featured = false })
       const obj = {
         id: itemEditorForm.dataset.itemId || `c_${Date.now().toString(36)}`,
         cat: String(fd.get('cat') || 'shipyard'),
@@ -1435,7 +1436,8 @@ export function createCmsController({ showToast, onAuthExpired }) {
       else list[idx] = obj
     } else if (mode === 'news') {
       const cat = String(fd.get('cat') || 'company')
-      const catLabel = NEWS_CATS.find((c) => c.value === cat)?.label || '企业要闻'
+      const customLabel = String(fd.get('catLabel') || '').trim()
+      const catLabel = customLabel || NEWS_CATS.find((c) => c.value === cat)?.label || '企业要闻'
       const featured = fd.get('featured') === 'on'
       if (featured) list.forEach((x) => { x.featured = false })
       const bodyParas = String(fd.get('body') || '')
