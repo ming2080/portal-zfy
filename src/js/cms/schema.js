@@ -126,14 +126,15 @@ export const CMS_PAGES = [
     sections: [
       {
         id: 'index.heroV2',
-        title: '模块 01 · 首屏核心定位（全景主视觉与标语）',
-        desc: '控制首页首屏深蓝全景主图、公司主标题、定位副标题与资质眉标。',
+        title: '模块 01 · 首屏核心定位（中英文 Slogan 与 2.5D 主视觉）',
+        desc: '控制首页满屏 2.5D 主图、英文品牌标语、中文主 Slogan 与定位副标题。',
         fields: [
-          { key: 'index.heroV2.bg', label: '首屏全景融合背景图', type: 'image', selector: '#heroV2Bg', attr: 'src', defaultValue: '/images/hero-v2-panorama.jpg' },
-          { key: 'index.heroV2.badge', label: '眉标主标签', type: 'text', selector: '#heroV2Badge', defaultValue: '2014 · 国家级科技型中小企业' },
-          { key: 'index.heroV2.badgeSub', label: '眉标补充说明', type: 'text', selector: '#heroV2BadgeSub', defaultValue: '服务全国 30 省市 · 政企与工业全栈数智化交付' },
-          { key: 'index.heroV2.title', label: '首屏主标题', type: 'text', selector: '#heroV2Title', defaultValue: '福建中福云信息科技' },
-          { key: 'index.heroV2.sub', label: '首屏核心定位副标题', type: 'textarea', selector: '#heroV2Sub', defaultValue: '自研数字孪生与 AIoT 引擎为核心的行业数智化解决方案提供商' }
+          { key: 'index.heroV2.bg', label: '首屏 2.5D 场景化背景图', type: 'image', selector: '#heroV2Bg', attr: 'src', defaultValue: '/images/hero-v2-25d.jpg' },
+          { key: 'index.heroV2.kicker', label: '顶部英文品牌标语', type: 'text', selector: '#heroV2Kicker span', defaultValue: 'ZHONGFU CLOUD' },
+          { key: 'index.heroV2.title1', label: '中文主 Slogan（第一行）', type: 'text', selector: '#heroV2Title1', defaultValue: '数智赋能产业升级' },
+          { key: 'index.heroV2.title2', label: '中文主 Slogan（第二行高亮）', type: 'text', selector: '#heroV2Title2', defaultValue: '科技领航智慧未来' },
+          { key: 'index.heroV2.en', label: '英文副 Slogan', type: 'text', selector: '#heroV2En', defaultValue: 'Empowering Industries with Digital Twin & AIoT' },
+          { key: 'index.heroV2.sub', label: '中文定位阐释', type: 'textarea', selector: '#heroV2Sub', defaultValue: '自研数字孪生与 AIoT 引擎 · 软硬一体行业数智化方案商' }
         ]
       },
       {

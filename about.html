@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#165dff" />
-  <title>关于中福云 · 企业简介、企业文化、荣誉资质与招贤纳士 | 福建中福云</title>
-  <meta name="description" content="福建中福云信息科技有限公司成立于2014年，总部位于福州，国家级科技型中小企业。了解中福云目标、愿景、使命、价值、企业文化及荣誉资质。" />
+  <title>关于中福云 · 企业简介、发展历程、团队、资质与招贤纳士 | 福建中福云</title>
+  <meta name="description" content="福建中福云信息科技有限公司成立于2014年，总部位于福州，国家科技型企业。拥有约50人全栈研发团队、ISO四体系认证、绿色电力与ESG认证，年均订单产值近亿元。" />
   <link rel="icon" href="/favicon.png" type="image/png" />
   <link rel="stylesheet" href="/src/styles/main.css" />
   <style>
@@ -19,6 +19,15 @@
     .job-card ul{display:grid;gap:7px;margin-top:14px}
     .job-card li{font-size:13.5px;color:var(--text-2);padding-left:14px;position:relative}
     .job-card li::before{content:'·';position:absolute;left:2px;color:var(--brand);font-weight:700}
+    .cert-badges{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+    .cert-badge-item{padding:16px 18px;border-radius:14px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;gap:12px}
+    .cert-badge-item b{display:block;font-size:14.5px;color:var(--navy)}
+    .cert-badge-item span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+    .team-chips{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+    .team-chips span{padding:7px 18px;border-radius:999px;font-size:14px;font-weight:700;background:var(--bg-ice);color:var(--brand);border:1px solid #cfe2ff}
+    .tl-7{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    @media(max-width:1024px){.cert-badges,.tl-7{grid-template-columns:1fr 1fr}}
+    @media(max-width:640px){.cert-badges,.tl-7{grid-template-columns:1fr}}
   </style>
 </head>
 <body data-page="about" data-theme="about" id="top">
@@ -30,12 +39,12 @@
         <div>
           <div class="breadcrumb"><a href="/index.html">首页</a><span>/</span><span>关于中福云</span></div>
           <h1>福建中福云信息科技有限公司</h1>
-          <p class="lead">始于 2014 年福州，国家级科技型中小企业。以自研数字孪生与 AIoT 引擎为核心，做客户长期可信赖的数智化合作伙伴。</p>
+          <p class="lead">成立于 2014 年，总部位于福州市，国家科技型企业。连续中标船政集团、中核集团等大型央国企重点项目，年均订单产值近亿元，预计未来三年突破 5 亿元。</p>
           <div class="ph-meta">
             <div><b>2014</b><span>福州创立</span></div>
-            <div><b>30<sup>省市</sup></b><span>全国服务覆盖</span></div>
-            <div><b>50<sup>+</sup></b><span>自主软著</span></div>
-            <div><b>AAA<sup>级</sup></b><span>企业信用</span></div>
+            <div><b>95<sup>%+</sup></b><span>本科及以上学历</span></div>
+            <div><b>8<sup>年+</sup></b><span>团队平均经验</span></div>
+            <div><b>近亿元</b><span>年均订单产值</span></div>
           </div>
         </div>
         <div class="banner-stage is-themed">
@@ -51,15 +60,15 @@
           <div class="fcard fc-tl">
             <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 15 8l6.5.9-4.7 4.6 1.1 6.5L12 17l-5.9 3 1.1-6.5L2.5 8.9 9 8z"/></svg></div>
             <div>
-              <b>国家级科技型中小企业 <em>始于 2014</em></b>
-              <span>2026 完成天使轮融资 · 稳健成长</span>
+              <b>2026 天使轮融资 <em>国家科技型企业</em></b>
+              <span>申报国家高新技术企业与专精特新“小巨人”</span>
             </div>
           </div>
           <div class="fcard fc-br">
             <div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 20 6v6c0 5-3.4 9.5-8 11-4.6-1.5-8-6-8-11V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
             <div>
-              <b>AAA 信用与 ISO-9001 认证</b>
-              <span>50+ 自主软著 · ESG 绿色承诺</span>
+              <b>ISO 四体系 + 绿电 + ESG 认证</b>
+              <span>AAA 级信用体系 · 数十项软著与专利布局</span>
             </div>
           </div>
         </div>
@@ -69,9 +78,10 @@
     <nav class="subnav" id="subnav">
       <div class="container">
         <a href="#pillars" class="is-active">目标与愿景</a>
-        <a href="#profile">企业简介</a>
+        <a href="#profile">公司介绍与团队</a>
+        <a href="#history">发展历程</a>
         <a href="#culture">企业文化</a>
-        <a href="#honors">荣誉资质</a>
+        <a href="#honors">专业与荣誉资质</a>
         <a href="#partners">合作伙伴</a>
         <a href="#careers">招贤纳士</a>
       </div>
@@ -82,188 +92,241 @@
       <div class="container">
         <div class="ns-spirit" data-reveal>
           <div>
-            <small>ENTERPRISE SPIRIT · 中福云企业精神</small>
+            <small>ENTERPRISE SPIRIT · 创新引领发展 · 科技赢得未来</small>
             <h3>服务尽善尽美 · 技术精益求精</h3>
-            <p>用自主可控的数字孪生与 AIoT 科技开拓进取，用可量化的安全与效能成果为客户创造长期价值。</p>
+            <p>以智能科技赋能产业升级，以自主创新构筑技术根基，以数智融合重塑产业价值，以持续进化拓展科技应用的无限可能。</p>
           </div>
-          <a class="btn btn-white btn-sm" href="https://zhongfycn.oss-cn-shanghai.aliyuncs.com/official/esg-2025.pdf" target="_blank" rel="noopener">下载 2025 ESG 报告 (PDF)</a>
+          <a class="btn btn-white btn-sm" href="https://zhongfycn.oss-cn-shanghai.aliyuncs.com/official/esg-2025.pdf" target="_blank" rel="noopener">下载 ESG 报告 (PDF)</a>
         </div>
 
         <div class="ns-pillars" data-reveal>
           <article class="card ns-pillar">
             <span class="np-en">GOAL · 长期目标</span>
             <h4>目标</h4>
-            <p>做政企与工业客户长期可信赖的数智化合作伙伴，让每一个落地项目都成为行业标杆。</p>
+            <p>深耕央国企与工业数智化主航道，年均订单产值近亿元，力争未来三年突破 5 亿元，做客户长期信赖的伙伴。</p>
           </article>
           <article class="card ns-pillar">
-            <span class="np-en">VISION · 企业愿景</span>
+            <span class="np-en">VISION · 发展愿景</span>
             <h4>愿景</h4>
-            <p>成为国内领先的以自研数字孪生与 AIoT 引擎为核心的行业数智化整体解决方案提供商。</p>
+            <p>发展成为“国内领先的信息化、数智化整体解决方案提供商”，以自主研发体系服务千行百业。</p>
           </article>
           <article class="card ns-pillar">
             <span class="np-en">MISSION · 社会责任</span>
             <h4>使命</h4>
-            <p>以软硬一体数智科技守护一线作业本质安全，助力船舶、建造、农牧与能源产业高效绿色升级。</p>
+            <p>践行绿色低碳与碳中和承诺，用全栈自研数字孪生与 AIoT 科技筑牢工业安全防线、推动产业绿色升级。</p>
           </article>
           <article class="card ns-pillar">
-            <span class="np-en">VALUE · 核心价值</span>
+            <span class="np-en">VALUE · 客户价值</span>
             <h4>价值</h4>
-            <p>坚持以客户成效为中心，以违章降幅、效率提升与成本节约等可量化数据检验技术与服务品质。</p>
+            <p>自主可控、案例可查、6 个月交钥匙交付与 7×24 三级运维保障，让每一次合作风险可控、成效可量化。</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- 二、企业简介 -->
+    <!-- 二、公司介绍与我们的团队（源自 2026 官方介绍 PPT） -->
     <section class="section section-soft" id="profile">
       <div class="container sol-grid">
         <div data-reveal>
-          <div class="eyebrow">企业简介 · COMPANY PROFILE</div>
-          <h2 class="h-display">立足福建 · 辐射全国的全栈数智化服务商</h2>
-          <p class="lead" style="margin-top:14px">福建中福云信息科技有限公司成立于 2014 年，总部位于福州市鼓楼区，是国家级科技型中小企业。公司十余年来深耕政企信息化与工业数智化领域，业务覆盖全国 30 个省市，服务船舶海工、工程建设、现代农牧、能源电力、水利及教育医疗等行业客户。</p>
-          <p style="margin-top:12px;font-size:14.5px;color:var(--text-2);line-height:1.78">中福云拥有 50+ 项自主核心软件著作权，通过 ISO-9001:2015 质量管理体系认证，获评 AAA 级信用企业、绿色低碳诚信企业及碳中和承诺示范单位，并于 2026 年顺利完成天使轮融资。公司具备“自研软件平台 + 全系无标智能硬件 + 智能化与电力工程施工 + 7×24 全周期运维”一体化交钥匙交付能力。</p>
-          <div class="biz-mods">
-            <div><b>全栈自主研发</b><span>三维实景数字孪生、船舱精准定位与 10+ 工业安全 AI 能力。</span></div>
-            <div><b>无标硬件协同</b><span>船厂防爆终端、AOA/蓝牙定位及鹿场感知环控全系供应。</span></div>
-            <div><b>工程施工总包</b><span>智能化工程、弱电系统集成与电力配套一站式落地交付。</span></div>
-            <div><b>全国 30 省市覆盖</b><span>长期服务三大运营商、国家电网、船舶龙头及政企单位。</span></div>
+          <div class="eyebrow">01 · 公司介绍 · COMPANY PROFILE</div>
+          <h2 class="h-display">全栈自主研发 · 央国企信赖的数智化方案商</h2>
+          <p class="lead" style="margin-top:14px">中福云信息科技公司成立于 2014 年，总部位于福建省福州市，是国家科技型企业，深耕数字孪生、人工智能、物联网与大数据技术的研发及产业应用。</p>
+          <p style="margin-top:10px;font-size:14.5px;color:var(--text-2);line-height:1.78">公司研发团队贯通硬件设计、软件开发、三维建模、算法研究、数据治理与系统集成，形成全栈自主研发体系，构建“感知接入—数据融合—智能分析—场景应用”完整闭环。聚焦工业安全、智慧城市与新能源储能等领域，已服务<strong>船政集团、中核集团、国家电网、地铁、交通银行、厦门大学、中国邮政、福建公安</strong>等标杆客户，电力设备物资业务年营业额超 2000 万，连续中标央国企重点项目。</p>
+
+          <div class="team-chips" aria-label="团队精神">
+            <span>专业</span><span>创新</span><span>笃行</span><span>致远</span>
+          </div>
+
+          <div class="biz-mods" style="margin-top:16px">
+            <div><b>约 50 人精英全栈团队</b><span>95% 以上具备大学本科及以上学历，平均行业工作经验达 8 年以上。</span></div>
+            <div><b>数十项软著与专利布局</b><span>涵盖视频孪生、物联网、云计算与融合通信，关键创新成果启动专利保护。</span></div>
+            <div><b>6 个月交钥匙落地</b><span>六阶段闭环实施：规划、部署、测试、验收，支持私有化与国产化适配。</span></div>
+            <div><b>7×24 三级运维保障</b><span>本地快速响应机制，覆盖政府、军工、金融、能源、教育、医疗与交通。</span></div>
           </div>
         </div>
         <div class="sol-media" data-reveal>
-          <img src="/images/biz-digital-day.jpg" alt="福建中福云企业简介与研发实力" />
-          <div class="float-panel"><div><b>2014</b><span>福州启航</span></div><div><b>2025</b><span>科技型中小企业</span></div><div><b>2026</b><span>天使轮融资</span></div></div>
+          <img src="/images/biz-digital-day.jpg" alt="福建中福云全栈自主研发与精英团队" />
+          <div class="float-panel"><div><b>近亿元</b><span>年均订单产值</span></div><div><b>2000万+</b><span>电力业务年营收</span></div><div><b>5 亿元</b><span>未来三年目标</span></div></div>
         </div>
       </div>
     </section>
 
-    <!-- 三、企业文化（参照立行电气：回顾以往 / 立足当下 / 展望未来 + 6 条企业文化故事） -->
-    <section class="section" id="culture">
+    <!-- 三、公司发展历程（2014–2026 完整 8 大里程碑，源自官方 PPT Slide 4） -->
+    <section class="section" id="history">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">发展历程 · MILESTONES 2014–2026</div>
+            <h2 class="h-display">十二年步履铿锵，从 IT 服务跃升全栈数智领航</h2>
+          </div>
+        </div>
+        <div class="tl-7" data-reveal>
+          <div class="card tl-card"><div class="yr">2014</div><h4>公司成立</h4><p>立足福州，为行业用户提供以科技信息化为核心的 IT 解决方案与项目服务。</p></div>
+          <div class="card tl-card"><div class="yr">2016</div><h4>运营商核心伙伴</h4><p>与中国移动、联通、电信达成深度合作，成为智能化集成核心服务商。</p></div>
+          <div class="card tl-card"><div class="yr">2019</div><h4>建立 AI 孪生团队</h4><p>组建 AI 孪生研发团队，推出面向全行业的 AIoT 实时数字孪生多场景方案。</p></div>
+          <div class="card tl-card"><div class="yr">2020</div><h4>算法发布与认证</h4><p>发布智慧全景多路视频融合算法，通过国家质量管理体系 ISO9001 认证。</p></div>
+          <div class="card tl-card"><div class="yr">2023</div><h4>标杆全面落地</h4><p>签约交通银行福建省技防项目，落地厦门大学、中国邮政、福建公安孪生项目。</p></div>
+          <div class="card tl-card"><div class="yr">2024</div><h4>信用 AAA 与低碳</h4><p>获评 AAA 级企业信用与诚信单位、绿色低碳诚信企业及碳中和承诺示范单位。</p></div>
+          <div class="card tl-card"><div class="yr">2025</div><h4>国家科技型认证</h4><p>获评国家级科技型中小企业荣誉，关键视频孪生创新启动发明专利布局。</p></div>
+          <div class="card tl-card"><div class="yr">2026</div><h4>融资与四体系</h4><p>完成天使轮融资，通过 ISO 四大体系、绿电与 ESG 认证，申报国高新与专精特新“小巨人”。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 四、企业文化（参照立行电气：回顾以往 / 立足当下 / 展望未来 + 6 条企业文化故事） -->
+    <section class="section section-soft" id="culture">
       <div class="container">
         <div class="section-head">
           <div>
             <div class="eyebrow">企业文化 · CORPORATE CULTURE</div>
             <h2 class="h-display">回顾以往 · 立足当下 · 展望未来</h2>
           </div>
-          <p class="lead">企业文化是中福云稳健成长的基石，驱动团队持续进化与高质量交付。</p>
+          <p class="lead">秉承“服务尽善尽美、技术精益求精”，以“专业、创新、笃行、致远”凝聚合力。</p>
         </div>
 
         <div id="nsCulture" data-reveal>
           <div class="ns-culture-tabs" role="tablist" aria-label="企业文化三篇章">
-            <button type="button" class="is-active" data-ct="0">回顾以往（2014–2023）</button>
-            <button type="button" data-ct="1">立足当下（2024–2026）</button>
-            <button type="button" data-ct="2">展望未来（持续进化）</button>
+            <button type="button" class="is-active" data-ct="0">回顾以往（2014–2022）</button>
+            <button type="button" data-ct="1">立足当下（2023–2026）</button>
+            <button type="button" data-ct="2">展望未来（剑指 5 亿）</button>
           </div>
 
           <div class="ns-culture-panel">
             <div class="ns-culture-pane is-active" data-ct-pane="0">
               <div>
-                <h4>回顾以往：扎根一线，夯实信息化与工程交付底座</h4>
-                <p>自 2014 年创立以来，中福云始终秉承“服务尽善尽美、技术精益求精”的信念，深入政企与产业一线，从弱电智能化工程与行业信息化起步，不断打磨项目管控与交付口碑。</p>
-                <p>在十余年实践中，团队坚持深入客户作业现场理解真实痛点，逐步完成了从传统系统集成向自主研发数字孪生、AIoT 物联中台与智能感知硬件的跨越升级。</p>
+                <h4>回顾以往：扎根行业一线，完成从集成服务到全栈自研跨越</h4>
+                <p>自 2014 年在福州启航，中福云从政企信息化与三大运营商智能化集成服务起步，深知客户现场对可靠性与响应速度的严苛要求。</p>
+                <p>2019 年起公司前瞻布局 AI 孪生研发团队，2020 年发布智慧全景多路视频融合算法并通过 ISO9001 质量认证，完成了向核心技术自主可控的坚实转型。</p>
               </div>
-              <img src="/images/biz-hq-day.jpg" alt="回顾以往：政企信息化与工程交付沉淀" loading="lazy" />
+              <img src="/images/biz-hq-day.jpg" alt="回顾以往：政企信息化与自研跨越" loading="lazy" />
             </div>
 
             <div class="ns-culture-pane" data-ct-pane="1">
               <div>
-                <h4>立足当下：聚焦垂直场景，用可量化实效赢得信任</h4>
-                <p>中福云坚持以客户业务价值为中心，连续获评 AAA 信用企业、ISO-9001:2015 质量认证与国家级科技型中小企业，并于 2026 年完成天使轮融资。</p>
-                <p>依托自研软件平台与全系无标硬件矩阵，在东南船厂、南平鹿场、智慧工地、孪生水利与新能源光储充检等领域打造出一批可量化、可复制的标杆项目，团队研发与交付实力迈上新台阶。</p>
+                <h4>立足当下：央国企标杆双线验证，全栈资质与资本双轮驱动</h4>
+                <p>中福云已在东南造船厂、南平鹿场、交通银行福建省九地市技防、厦门大学、国家电网、中核集团及多地智慧水利“四预”项目中形成可查可复制的标杆案例，年均订单产值近亿元。</p>
+                <p>2026 年公司顺利完成天使轮融资，集齐 ISO9001/14001/45001/50001 四大体系、绿色电力与 ESG 认证，正全面冲刺国家高新技术企业与专精特新“小巨人”。</p>
               </div>
-              <img src="/images/hero-shipyard-day.jpg" alt="立足当下：智慧船厂与多行业标杆实践" loading="lazy" />
+              <img src="/images/hero-shipyard-day.jpg" alt="立足当下：东南船厂与央国企标杆落地" loading="lazy" />
             </div>
 
             <div class="ns-culture-pane" data-ct-pane="2">
               <div>
-                <h4>展望未来：数智协同，共筑开放共赢的产业生态</h4>
-                <p>面向未来，中福云将持续加大三维数字孪生、人工智能与工业/农牧物联网的研发投入，把更轻量、更可靠、更具性价比的数智产品推向全国更多制造基地与生态园区。</p>
-                <p>同时，公司将继续携手行业龙头客户、高校院所与生态伙伴，深化跨界融合与开放合作，共同推动产业安全治理与绿色低碳转型高质量发展。</p>
+                <h4>展望未来：深化数智融合与规模复制，三年产值冲刺 5 亿元</h4>
+                <p>依托东南造船厂样板向船政重工体系同类船厂规模推广，同步拓展智慧工地、智慧养鹿、光储充检储能电站与央企电力物资平台多元业务。</p>
+                <p>未来中福云将持续强化国产化适配与业务/数据/AI 三大中台演进，携手生态伙伴以数智融合重塑产业价值，力争三年内产值突破 5 亿元。</p>
               </div>
               <img src="/images/biz-energy.jpg" alt="展望未来：产业数智化与绿色能源生态" loading="lazy" />
             </div>
           </div>
         </div>
 
-        <!-- 企业文化金句墙（6 条，呼应立行电气文化故事结构） -->
         <div class="ns-stories" data-reveal>
           <article class="ns-story">
             <span>文化准则 01</span>
-            <b>客户至上，结果说话</b>
-            <p>不以堆砌技术名词为目标，坚持以现场安全降违章、降本增效等可量化成果检验每一次交付。</p>
+            <b>专业立身，8 年+ 实战积淀</b>
+            <p>95% 以上本科及以上学历全栈团队，坚持用一线工程经验打磨稳定可靠的行业产品。</p>
           </article>
           <article class="ns-story">
             <span>文化准则 02</span>
-            <b>深入现场，拒绝纸上谈兵</b>
-            <p>走进船舱、工地与山地鹿场，在真实严苛环境中反复实测打磨软硬件产品的可靠性。</p>
+            <b>创新驱动，自主可控筑底</b>
+            <p>数十项软件著作权与发明专利布局，坚持引擎、中台、算法与无标硬件全栈自主掌控。</p>
           </article>
           <article class="ns-story">
             <span>文化准则 03</span>
-            <b>严谨履约，从细节开始</b>
-            <p>严格执行 ISO-9001 质量规范，从方案设计、施工工艺到 7×24 运维每个环节零妥协。</p>
+            <b>笃行履约，6 个月交钥匙交付</b>
+            <p>严格执行 ISO 四大体系质控与六阶段闭环实施，确保每一个大型央国企项目按期高质量验收。</p>
           </article>
           <article class="ns-story">
             <span>文化准则 04</span>
-            <b>诚信立足，创新致远</b>
-            <p>坚守 AAA 级企业信用底线，持续深耕 50+ 自主软著与核心产品迭代，行稳致远。</p>
+            <b>诚信致远，AAA 级信用护航</b>
+            <p>获评 AAA 级重合同守信用与诚信供应商等十项信用荣誉，把商业信誉视为企业生命线。</p>
           </article>
           <article class="ns-story">
             <span>文化准则 05</span>
-            <b>软硬协同，团队共赢</b>
-            <p>软件、硬件、算法与工程实施高效联动，凝聚跨专业合力为客户解决复杂系统难题。</p>
+            <b>绿色低碳，践行 ESG 长期主义</b>
+            <p>通过绿色电力认证、碳中和承诺示范与 ESG 评估，用光储充检与数智节能赋能双碳目标。</p>
           </article>
           <article class="ns-story">
             <span>文化准则 06</span>
-            <b>快速响应，行动即承诺</b>
-            <p>坚持 2 小时顾问响应、48 小时定制方案，用敏捷高效的执行力赢得客户长期托付。</p>
+            <b>服务尽善，7×24 三级运维兜底</b>
+            <p>坚持 2 小时顾问响应与上线后 7×24 本地运维保障，做客户长期可托付的合作伙伴。</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- 四、荣誉资质与 ESG -->
-    <section class="section section-soft" id="honors">
+    <!-- 五、专业资质与荣誉资质（源自官方 PPT Slide 6–8） -->
+    <section class="section" id="honors">
       <div class="container">
         <div class="section-head">
           <div>
-            <div class="eyebrow">荣誉资质 · HONORS &amp; ESG</div>
-            <h2 class="h-display">权威认证、自主软著与绿色承诺</h2>
+            <div class="eyebrow">专业与荣誉资质 · CERTIFICATIONS &amp; HONORS</div>
+            <h2 class="h-display">ISO 四大体系 · 绿色电力 · ESG · AAA 信用体系</h2>
           </div>
-          <a class="btn btn-primary btn-sm" href="https://zhongfycn.oss-cn-shanghai.aliyuncs.com/official/esg-2025.pdf" target="_blank" rel="noopener">下载 2025 ESG 报告 (PDF)</a>
+          <a class="btn btn-primary btn-sm" href="https://zhongfycn.oss-cn-shanghai.aliyuncs.com/official/esg-2025.pdf" target="_blank" rel="noopener">下载 ESG 报告 (PDF)</a>
+        </div>
+
+        <div class="cert-badges" data-reveal>
+          <div class="cert-badge-item">
+            <div class="ic" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 20 6v6c0 5-3.4 9.5-8 11-4.6-1.5-8-6-8-11V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+            <div><b>ISO9001 质量管理体系</b><span>2026 权威认证 · 全流程交付质控</span></div>
+          </div>
+          <div class="cert-badge-item">
+            <div class="ic green" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 13s1.5 2 4 2 4-2 4-2"/><path d="M12 7v3"/></svg></div>
+            <div><b>ISO14001 环境管理体系</b><span>2026 权威认证 · 绿色低碳运营</span></div>
+          </div>
+          <div class="cert-badge-item">
+            <div class="ic sky" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <div><b>ISO45001 职业健康安全</b><span>2026 权威认证 · 工业施工安全合规</span></div>
+          </div>
+          <div class="cert-badge-item">
+            <div class="ic green" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div>
+            <div><b>ISO50001 能源管理体系</b><span>2026 权威认证 · 储能与节能管理</span></div>
+          </div>
+          <div class="cert-badge-item">
+            <div class="ic green" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 3c4 0 7 4 7 9"/></svg></div>
+            <div><b>ESG 认证 &amp; 绿色电力认证</b><span>环境社会治理报告 · 绿色电力交易凭证</span></div>
+          </div>
+          <div class="cert-badge-item">
+            <div class="ic" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 15 8l6.5.9-4.7 4.6 1.1 6.5L12 17l-5.9 3 1.1-6.5L2.5 8.9 9 8z"/></svg></div>
+            <div><b>十项 AAA 级企业信用荣誉</b><span>诚信供应商 · 重合同守信用 · 碳中和示范</span></div>
+          </div>
         </div>
 
         <div class="grid-2" data-reveal>
           <figure class="cert-wall" style="margin:0">
             <img src="/images/certs-credit.jpg" alt="AAA 级信用企业与绿色低碳诚信认证" loading="lazy" />
-            <figcaption>AAA 级信用企业 · 诚信供应商 · 绿色低碳诚信企业 · 碳中和承诺示范单位</figcaption>
+            <figcaption>AAA 级企业信用/资信等级 · AAA 级诚信供应商 · 信息行业 AAA 级诚信单位 · 碳中和承诺示范单位</figcaption>
           </figure>
           <figure class="cert-wall" style="margin:0">
-            <img src="/images/certs-ip.jpg" alt="软件著作权与 ISO-9001:2015 认证" loading="lazy" />
-            <figcaption>50+ 自主软件著作权 · ISO-9001:2015 质量体系认证 · 中福云 ESG 报告</figcaption>
+            <img src="/images/certs-ip.jpg" alt="软件著作权与 ISO 认证墙" loading="lazy" />
+            <figcaption>数十项自主软件著作权 · 发明专利受理布局 · ISO 四大体系认证 · 中福云 ESG 报告</figcaption>
           </figure>
         </div>
       </div>
     </section>
 
-    <!-- 五、生态合作伙伴 -->
-    <section class="section" id="partners">
+    <!-- 六、生态合作伙伴 -->
+    <section class="section section-soft" id="partners">
       <div class="container">
         <div class="section-head center" style="margin-bottom:28px">
-          <div class="eyebrow">生态网络</div>
-          <h2 class="h-display">客户与战略合作伙伴</h2>
+          <div class="eyebrow">主要客户及生态伙伴</div>
+          <h2 class="h-display">服务船政、中核、国网、交行等央国企与行业龙头</h2>
         </div>
         <!-- @include partners-marquee.html -->
       </div>
     </section>
 
-    <!-- 六、招贤纳士 -->
-    <section class="section section-soft" id="careers">
+    <!-- 七、招贤纳士 -->
+    <section class="section" id="careers">
       <div class="container">
         <div class="section-head">
           <div>
             <div class="eyebrow">招贤纳士 · CAREERS</div>
             <h2 class="h-display">诚邀行业英才同行</h2>
           </div>
-          <p class="lead">地点：福州市鼓楼区 · 招聘咨询致电 139-6090-8352（陈先生）</p>
+          <p class="lead">地点：福州市鼓楼区工业路 568 号 · 咨询 139-6090-8352 / 0591-63508808（陈先生）</p>
         </div>
 
         <div class="grid-2" data-reveal>
@@ -278,7 +341,7 @@
             <ul>
               <li>统筹智能化、弱电与物联网项目实施计划及按期验收；</li>
               <li>负责客户沟通、成本核算与内外部项目资源协同；</li>
-              <li>工程类本科及以上，有建造师证或大型政企交付经验优先。</li>
+              <li>工程类本科及以上，有建造师证或大型央国企交付经验优先。</li>
             </ul>
           </article>
 
